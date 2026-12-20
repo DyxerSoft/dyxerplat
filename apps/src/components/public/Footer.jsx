@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Facebook, Linkedin, Mail, MapPin, Phone } from 'lucide-react';
 import logoDx from '@/assets/dyxersoft-logo-new.png';
 import { productPlatforms } from '@/lib/products/catalog';
+import { getMeasurementService, openMeasurementPreferences } from '@/lib/measurement';
 
 const assetSrc = (asset) => (typeof asset === 'string' ? asset : asset.src);
 const linkedInUrl = 'https://www.linkedin.com/company/dyxersoft';
@@ -29,11 +30,11 @@ function Footer() {
           </div>
           <div className="space-y-4">
             <h4 className="text-lg font-semibold">Contacto</h4>
-            <div className="space-y-3"><a href="mailto:dyxersoft@gmail.com" className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary"><Mail className="h-4 w-4" /><span>dyxersoft@gmail.com</span></a><a href="https://wa.me/59162069477" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary"><Phone className="h-4 w-4" /><span>+591 62069477</span></a><div className="flex items-center gap-2 text-sm text-muted-foreground"><MapPin className="h-4 w-4" /><span>Santa Cruz de la Sierra, Bolivia</span></div></div>
+            <div className="space-y-3"><a href="mailto:damurillo@dyxersoft.com" className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary"><Mail className="h-4 w-4" /><span>damurillo@dyxersoft.com</span></a><a href="https://wa.me/59171389792" target="_blank" rel="noopener noreferrer" onClick={() => getMeasurementService()?.trackWhatsAppClicked()} className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary"><Phone className="h-4 w-4" /><span>+591 71389792</span></a><div className="flex items-center gap-2 text-sm text-muted-foreground"><MapPin className="h-4 w-4" /><span>Santa Cruz de la Sierra, Bolivia</span></div></div>
             <div className="flex gap-4"><a href={linkedInUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-border bg-muted/50 p-2 text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring" aria-label="LinkedIn"><Linkedin className="h-5 w-5" /></a><a href={facebookUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-border bg-muted/50 p-2 text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring" aria-label="Facebook"><Facebook className="h-5 w-5" /></a></div>
           </div>
         </div>
-        <div className="mt-12 border-t border-border pt-8"><p className="text-center text-sm text-muted-foreground">&copy; {new Date().getFullYear()} Dyxersoft. Todos los derechos reservados.</p></div>
+        <div className="mt-12 flex flex-col items-center justify-center gap-3 border-t border-border pt-8 sm:flex-row sm:gap-6"><p className="text-center text-sm text-muted-foreground">&copy; {new Date().getFullYear()} Dyxersoft. Todos los derechos reservados.</p><button type="button" onClick={() => openMeasurementPreferences(window)} className="text-sm text-muted-foreground underline-offset-4 hover:text-primary hover:underline">Preferencias de medición</button></div>
       </div>
     </footer>
   );

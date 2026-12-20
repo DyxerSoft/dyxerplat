@@ -6,6 +6,7 @@ import { Activity, ArrowRight, Check, Layers, Target, Users, Workflow } from 'lu
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { getRelatedProducts } from '@/lib/products/catalog';
+import { getMeasurementService } from '@/lib/measurement';
 import DyxerCrmLogo from '@/app/(public)/logo/dyxercrm.png';
 import DyxerSalesLogo from '@/app/(public)/logo/dyxersales.png';
 import DyxerFinanceLogo from '@/app/(public)/logo/dyxerfinance.png';
@@ -30,6 +31,7 @@ export default function ProductPage({ product, configuredPlans = [] }) {
   const managedLogo = product.logoUrl ? { src: product.logoUrl } : null;
   const relatedProducts = getRelatedProducts(product);
   const requestInformation = () => {
+    getMeasurementService()?.trackDemoClicked(product.slug);
     try { sessionStorage.setItem('dyxersoft_contact_servicio', product.slug); } catch {}
     window.location.href = '/#contacto';
   };

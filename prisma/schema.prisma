@@ -259,6 +259,7 @@ model Lead {
   phone           String
   serviceInterest String     @map("service_interest")
   message         String
+  attribution     Json?
   status          LeadStatus @default(NEW)
   notes           String?
   contactedAt     DateTime?  @map("contacted_at")

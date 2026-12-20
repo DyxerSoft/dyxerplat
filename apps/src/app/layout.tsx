@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import MeasurementConsent from "@/components/public/MeasurementConsent.jsx";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -43,6 +44,7 @@ export default function RootLayout({
       <body className={dmSans.className}>
         <ThemeProvider>
           {children}
+          <MeasurementConsent />
           <Toaster richColors position="top-right" />
         </ThemeProvider>
       </body>
