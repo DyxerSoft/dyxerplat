@@ -1,6 +1,8 @@
 const OPENAI_PIXEL_SCRIPT_ID = 'chatgpt-ads-measurement-pixel';
 const OPENAI_PIXEL_SCRIPT_URL = 'https://bzrcdn.openai.com/sdk/oaiq.min.js';
 export const METRICOOL_PIXEL_URL = 'https://tracker.metricool.com/c3po.jpg?hash=3065c8bd8d6de6800055cb46c375038b';
+const CLOUDFLARE_WEB_ANALYTICS_SCRIPT_ID = 'cloudflare-web-analytics';
+const CLOUDFLARE_WEB_ANALYTICS_SCRIPT_URL = 'https://static.cloudflareinsights.com/beacon.min.js';
 const STATE_KEY = '__dyxersoftMeasurementState';
 const CONSENT_KEY = 'dyxersoft_measurement_consent_v1';
 const ATTRIBUTION_KEY = 'dyxersoft_measurement_attribution_v1';
@@ -26,6 +28,8 @@ export const measurementConfig = {
   openAiEnabled: process.env.NEXT_PUBLIC_CHATGPT_ADS_PIXEL_ENABLED === 'true',
   openAiPixelId: process.env.NEXT_PUBLIC_CHATGPT_ADS_PIXEL_ID || '',
   metricoolEnabled: process.env.NEXT_PUBLIC_METRICOOL_PIXEL_ENABLED === 'true',
+  cloudflareEnabled: process.env.NEXT_PUBLIC_CLOUDFLARE_WEB_ANALYTICS_ENABLED === 'true',
+  cloudflareToken: process.env.NEXT_PUBLIC_CLOUDFLARE_WEB_ANALYTICS_TOKEN || '',
 };
 
 export function isMeasurementPublicPath(pathname) {
@@ -113,11 +117,13 @@ export function createMeasurementService(config, { win, doc, now = Date.now }) {
     consent: null,
     sdkInitialized: false,
     scriptAdded: false,
+    cloudflareScriptAdded: false,
     lastPageView: null,
     lastEvents: new Map(),
   });
 
   const isConfigured = config.openAiEnabled === true && Boolean(config.openAiPixelId);
+  const isCloudflareConfigured = config.cloudflareEnabled === true && Boolean(config.cloudflareToken);
 
   function initializePixel() {
     if (!isConfigured) return false;
@@ -156,6 +162,27 @@ export function createMeasurementService(config, { win, doc, now = Date.now }) {
     return true;
   }
 
+  function initializeCloudflare() {
+    if (!isCloudflareConfigured || state.consent !== true) return false;
+    if (state.cloudflareScriptAdded || doc.getElementById(CLOUDFLARE_WEB_ANALYTICS_SCRIPT_ID)) {
+      state.cloudflareScriptAdded = true;
+      return true;
+    }
+
+    const script = doc.createElement('script');
+    script.id = CLOUDFLARE_WEB_ANALYTICS_SCRIPT_ID;
+    script.type = 'module';
+    script.src = CLOUDFLARE_WEB_ANALYTICS_SCRIPT_URL;
+    script.setAttribute('data-cf-beacon', JSON.stringify({ token: config.cloudflareToken }));
+    script.onerror = () => {
+      state.cloudflareScriptAdded = false;
+      script.remove();
+    };
+    doc.head.appendChild(script);
+    state.cloudflareScriptAdded = true;
+    return true;
+  }
+
   function emit(eventName, data, options) {
     if (!isConfigured || state.consent !== true) return false;
     if (!state.sdkInitialized) initializePixel();
@@ -180,9 +207,12 @@ export function createMeasurementService(config, { win, doc, now = Date.now }) {
       state.consent = nextConsent;
       if (!nextConsent) {
         if (state.sdkInitialized && typeof win.oaiq === 'function') win.oaiq('consent', false);
+        doc.getElementById(CLOUDFLARE_WEB_ANALYTICS_SCRIPT_ID)?.remove();
+        state.cloudflareScriptAdded = false;
         return;
       }
       initializePixel();
+      if (isMeasurementPublicPath(win.location.pathname)) initializeCloudflare();
     },
     captureAttribution() {
       return captureMeasurementAttribution(win);
@@ -191,7 +221,9 @@ export function createMeasurementService(config, { win, doc, now = Date.now }) {
       return restoreMeasurementAttribution(win);
     },
     trackPageViewed(pathname) {
-      if (!isConfigured || state.consent !== true) return false;
+      if (!isMeasurementPublicPath(pathname) || state.consent !== true) return false;
+      initializeCloudflare();
+      if (!isConfigured) return false;
       if (!state.sdkInitialized) initializePixel();
       if (!state.sdkInitialized) return false;
       if (state.lastPageView === pathname) return false;
