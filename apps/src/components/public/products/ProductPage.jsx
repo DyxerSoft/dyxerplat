@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Activity, ArrowRight, Check, Layers, Target, Users, Workflow } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -27,13 +28,14 @@ const productVisuals = {
 
 /** @param {{ product: any, configuredPlans?: Array<{ id?: string, name: string, price: number, currency: string, benefits: string[], additionalInfo: string | null, cardColor?: string, pdfMediaId?: string | null }> }} props */
 export default function ProductPage({ product, configuredPlans = [] }) {
+  const router = useRouter();
   const visual = productVisuals[product.slug] || { ...productVisuals.dyxercrm, logo: null };
   const managedLogo = product.logoUrl ? { src: product.logoUrl } : null;
   const relatedProducts = getRelatedProducts(product);
   const requestInformation = () => {
     getMeasurementService()?.trackDemoClicked(product.slug);
     try { sessionStorage.setItem('dyxersoft_contact_servicio', product.slug); } catch {}
-    window.location.href = '/#contacto';
+    router.push('/#contacto');
   };
 
   return (
