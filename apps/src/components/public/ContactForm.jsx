@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -11,6 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { getMeasurementService, readMeasurementAttribution } from '@/lib/measurement';
+import { submitPublicLead } from '@/lib/publicLeadSubmission';
 
 const LEADS_ENDPOINT = `${process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api/v1'}/leads/public`;
 
@@ -45,6 +47,7 @@ const serviceLabels = Object.fromEntries(serviceOptions);
 
 function ContactForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submissionInFlight = useRef(false);
   const [managedProducts, setManagedProducts] = useState([]);
   const { register, handleSubmit, formState: { errors }, reset, setValue, watch } = useForm({
     resolver: zodResolver(formSchema),
@@ -73,12 +76,14 @@ function ContactForm() {
   }, [setValue]);
 
   const onSubmit = async (data) => {
+    if (submissionInFlight.current) return;
+    submissionInFlight.current = true;
     setIsSubmitting(true);
     try {
-      const response = await fetch(LEADS_ENDPOINT, {
-        method: 'POST',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const attribution = readMeasurementAttribution(window);
+      await submitPublicLead({
+        endpoint: LEADS_ENDPOINT,
+        body: {
           fullName: data.nombre,
           subject: data.asunto,
           companyName: data.empresa,
@@ -87,17 +92,16 @@ function ContactForm() {
           phone: data.telefono,
           serviceInterest: dynamicServiceLabels[data.servicio] || data.servicio,
           message: data.mensaje,
-        }),
+          ...(attribution ? { attribution } : {}),
+        },
+        onConfirmed: () => getMeasurementService()?.trackLeadCreated(),
       });
-      const payload = await response.json().catch(() => null);
-      if (!response.ok || !payload?.success) {
-        throw new Error(payload?.message || 'No se pudo guardar el lead');
-      }
       toast.success('Tu mensaje fue enviado correctamente. Te contactaremos pronto.');
       reset();
     } catch (error) {
       toast.error(error?.message || 'No se pudo enviar el formulario. Por favor intenta nuevamente.');
     } finally {
+      submissionInFlight.current = false;
       setIsSubmitting(false);
     }
   };

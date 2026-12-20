@@ -46,10 +46,10 @@ function Header() {
           </Link>
 
           <nav className="hidden items-center gap-3 xl:flex" aria-label="Navegación principal">
-            <div className="relative">
+            <div className="relative flex items-center gap-1">
               <Link
                 href="/products"
-                className="rounded-md px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex h-8 items-center rounded-md px-1 text-sm font-medium text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Productos
               </Link>
@@ -73,7 +73,7 @@ function Header() {
                 </div>
               </div>}
             </div>
-            {navLinks.map((link) => <Link key={link.name} href={link.href} className="rounded-md px-1 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring">{link.name}</Link>)}
+            {navLinks.map((link) => <Link key={link.name} href={link.href} className="flex h-8 items-center rounded-md px-1 text-sm font-medium text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring">{link.name}</Link>)}
           </nav>
 
           <div className="hidden items-center gap-3 xl:flex">

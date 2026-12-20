@@ -38,6 +38,7 @@ import {
 } from '@/components/ui/carousel';
 import ContactForm from '@/components/public/ContactForm.jsx';
 import ProductEcosystem from '@/components/public/products/ProductEcosystem.jsx';
+import { getMeasurementService } from '@/lib/measurement';
 import logoDx from '@/assets/dyxersoft-logo-new.png';
 import pigimTourScreenshot from '@/assets/screenshots/pigim-dashboard-desktop.jpg';
 import aiDataImage from '@/assets/showcase/ai-data.jpg';
@@ -75,15 +76,6 @@ function HomePage() {
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
     }
-  };
-
-  const goToDemoForm = () => {
-    try {
-      sessionStorage.setItem('dyxersoft_contact_servicio', 'PIGIM');
-    } catch {
-      // ignore storage errors
-    }
-    scrollTo('#contacto');
   };
 
   const painPoints = [
@@ -409,7 +401,7 @@ function HomePage() {
                   asChild
                   className="bg-primary text-primary-foreground hover:bg-primary/90"
                 >
-                  <a href={PIGIM_APP_URL} target="_blank" rel="noopener noreferrer">
+                  <a href={PIGIM_APP_URL} target="_blank" rel="noopener noreferrer" onClick={() => getMeasurementService()?.trackDemoClicked('pigim')}>
                     Ver PIGIM
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </a>

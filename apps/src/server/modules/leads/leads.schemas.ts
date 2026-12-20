@@ -11,7 +11,19 @@ export const createPublicLeadSchema = z.object({
     email: z.string().email("El correo no es valido."),
     phone: z.string().min(1, "El telefono es requerido."),
     serviceInterest: z.string().min(1, "El servicio es requerido."),
-    message: z.string().min(10, "El mensaje debe tener al menos 10 caracteres.")
+    message: z.string().min(10, "El mensaje debe tener al menos 10 caracteres."),
+    attribution: z.object({
+      utm_source: z.string().min(1).max(160).optional(),
+      utm_medium: z.string().min(1).max(160).optional(),
+      utm_campaign: z.string().min(1).max(160).optional(),
+      utm_term: z.string().min(1).max(160).optional(),
+      utm_content: z.string().min(1).max(160).optional(),
+      utm_id: z.string().min(1).max(160).optional(),
+      utm_source_platform: z.string().min(1).max(160).optional(),
+      utm_creative_format: z.string().min(1).max(160).optional(),
+      utm_marketing_tactic: z.string().min(1).max(160).optional(),
+      oppref: z.string().min(1).max(512).optional()
+    }).strict().optional()
   })
 });
 

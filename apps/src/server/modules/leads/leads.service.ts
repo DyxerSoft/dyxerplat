@@ -56,6 +56,7 @@ export async function createPublicLead(input: CreatePublicLeadInput) {
       phone: input.phone.trim(),
       serviceInterest: input.serviceInterest.trim(),
       message: input.message.trim(),
+      ...(input.attribution ? { attribution: input.attribution as Prisma.InputJsonValue } : {}),
       status: "NEW"
     },
     include: leadInclude
