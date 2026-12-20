@@ -80,7 +80,7 @@ function MeasurementConsent() {
         >
           <h2 id="measurement-consent-title" className="text-base font-bold">Preferencias de medición</h2>
           <p id="measurement-consent-description" className="mt-2 text-sm leading-6 text-muted-foreground">
-            Dyxersoft puede cargar ChatGPT Ads y Metricool para medir páginas y acciones públicas. Puedes aceptar o rechazar esta medición.
+            Dyxersoft puede cargar ChatGPT Ads, Metricool y Cloudflare Web Analytics para medir páginas, rendimiento y acciones públicas. Puedes aceptar o rechazar esta medición.
           </p>
           <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button type="button" onClick={() => saveChoice(false)} className="rounded-md border border-border px-4 py-2 text-sm font-semibold hover:bg-muted">
