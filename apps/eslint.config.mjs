@@ -15,6 +15,8 @@ const lintFiles = [
   'src/lib/publicLeadSubmission.js',
   'src/server/modules/leads/leads.schemas.ts',
   'src/server/modules/leads/leads.service.ts',
+  'test/measurement.test.mjs',
+  'test/deploymentConfig.test.mjs',
 ];
 
 export default [

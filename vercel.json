@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "yarn install --frozen-lockfile",
-  "buildCommand": "yarn db:generate && yarn workspace @dyxerplat/web build",
+  "buildCommand": "yarn vercel-build",
   "outputDirectory": "apps/.next"
 }
