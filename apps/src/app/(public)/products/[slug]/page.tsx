@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProduct } from "@/lib/products/catalog";
+import { getProduct, getRelatedProducts, publicCatalog } from "@/lib/products/catalog";
 import ProductPage from "@/components/public/products/ProductPage.jsx";
 import { publicDemonstrations } from "@/lib/products/demonstrations";
 import { prisma } from "@/server/prisma";
@@ -60,8 +60,8 @@ export default async function ProductDetailPage({ params }: PageProps) {
     seo: { title: managed!.name, description: managed!.shortDescription }
   };
 
-  const activeRelated = await prisma.catalogProduct.findMany({ where: { isActive: true, slug: { in: product.relatedProducts } }, select: { slug: true } }).catch(() => null);
-  if (activeRelated) product.relatedProducts = activeRelated.map(item => item.slug);
+  const activeRelated = await prisma.catalogProduct.findMany({ where: { isActive: true, slug: { in: product.relatedProducts } }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }).catch(() => null);
+  const relatedProducts = activeRelated ? publicCatalog(activeRelated) : getRelatedProducts(product as Parameters<typeof getRelatedProducts>[0]);
   const softwareApplication = "appUrl" in product && product.appUrl ? {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -75,7 +75,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
   return (
     <>
       {softwareApplication && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareApplication) }} />}
-      <ProductPage product={product} demonstration={publicDemonstrations(managed ?? null, slug)} configuredPlans={(managed?.plans ?? []) as Array<{ id: string; name: string; price: number; currency: string; benefits: string[]; additionalInfo: string | null }>} />
+      <ProductPage product={product} relatedProducts={relatedProducts} demonstration={publicDemonstrations(managed ?? null, slug)} configuredPlans={(managed?.plans ?? []) as Array<{ id: string; name: string; price: number; currency: string; benefits: string[]; additionalInfo: string | null }>} />
     </>
   );
 }

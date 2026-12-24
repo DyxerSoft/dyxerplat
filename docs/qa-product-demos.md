@@ -20,3 +20,11 @@ Entorno: desarrollo local con PostgreSQL desechable y datos ficticios. No se pro
 - No se publican enlaces YouTube oficiales sin que se configuren en el administrador.
 - No se cargan GIF en productos que todavía no disponen de un recorrido validado; se muestra el mensaje de solicitud de demo.
 - No se midieron Core Web Vitals en producción. La carga de los GIF es bajo demanda y se reservan dimensiones en las imágenes.
+
+## Ajuste de fidelidad visual al mockup
+
+- Catálogo y ecosistema de inicio: tarjetas de selección de tres columnas, logo oficial, estado, título de beneficio y panel de producto con la paleta correspondiente.
+- Ficha: encabezado de marca con poster estático, tarjetas descriptivas de capacidades, flujo, bloque independiente de demostración y CTA final. Se conservan planes, descargas PDF y capacidades adicionales.
+- Los títulos de beneficio y textos de presentación residen en `presentation.ts`. El catálogo administrado sigue controlando nombre, descripción, estado, orden, visibilidad, logotipo, GIF y YouTube. Los recorridos configurados no se reemplazan automáticamente.
+- Las capturas son posters de los GIF existentes; si no hay poster se presenta una vista conceptual explícitamente identificada y el GIF (si existe) se reproduce solo al solicitarlo.
+- Ejecutar `cd apps && node --import tsx --test test/*.test.mjs` para la regresión de 17 pruebas, y desde la raíz `corepack yarn typecheck` / `corepack yarn build`.

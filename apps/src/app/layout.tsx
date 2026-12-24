@@ -4,6 +4,7 @@ import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import MeasurementConsent from "@/components/public/MeasurementConsent.jsx";
 import "./globals.css";
+import "@/components/public/products/product-mockup.css";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],

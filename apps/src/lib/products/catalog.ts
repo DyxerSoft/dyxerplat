@@ -1,3 +1,5 @@
+import { publicDemonstrations, type DemoFields } from "./demonstrations";
+
 export type ProductStatus = 'Disponible' | 'Beta' | 'En desarrollo' | 'Próximamente';
 
 export type Product = {
@@ -184,15 +186,15 @@ export function getRelatedProducts(product: Product) {
   return product.relatedProducts.map(getProduct).filter((item): item is Product => Boolean(item));
 }
 
-export type ManagedPublicProduct = { slug: string; name: string; shortDescription: string; description: string; status: string; logoUrl?: string | null; logoMediaId?: string | null };
+export type ManagedPublicProduct = Partial<DemoFields> & { slug: string; name: string; shortDescription: string; description: string; status: string; logoUrl?: string | null; logoMediaId?: string | null };
 export function publicCatalog(managed: ManagedPublicProduct[] | null) {
-  if (managed === null) return products;
+  if (managed === null) return products.map(product => ({ ...product, logoUrl: null, demonstration: publicDemonstrations(null, product.slug) }));
   return managed.map(item => {
     const base = getProduct(item.slug);
     return {
       ...base, slug: item.slug, name: item.name, platform: base?.platform ?? 'Business Platform',
       tagline: base?.tagline ?? item.shortDescription, shortDescription: item.shortDescription,
-      description: item.description, status: item.status, logoUrl: item.logoUrl ?? (item.logoMediaId ? `/api/v1/media/${item.logoMediaId}` : null)
+      description: item.description, status: item.status, demonstration: publicDemonstrations(item, item.slug), logoUrl: item.logoUrl ?? (item.logoMediaId ? `/api/v1/media/${item.logoMediaId}` : null)
     };
   });
 }

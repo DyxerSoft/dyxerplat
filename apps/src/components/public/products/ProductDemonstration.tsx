@@ -1,54 +1,50 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Play, Square, Youtube, MonitorPlay } from "lucide-react";
+import { Play, Square, Youtube } from "lucide-react";
 import type { DemoConfig } from "@/lib/products/demonstrations";
+import { demonstrationTopics, demonstrationCaptions } from "@/lib/products/presentation";
+import { ProductLogo, demoPreset } from "./ProductVisual";
 
 type Props = {
-  name: string;
+  product: { name: string; slug: string; logoUrl?: string | null };
   demos: DemoConfig[];
   youtubeEnabled: boolean;
   youtubeUrl: string | null;
-  color: string;
   onContact: () => void;
 };
 
-export default function ProductDemonstration({ name, demos, youtubeEnabled, youtubeUrl, color, onContact }: Props) {
+export default function ProductDemonstration({ product, demos, youtubeEnabled, youtubeUrl, onContact }: Props) {
   const [selected, setSelected] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [videoNote,setVideoNote] = useState(false);
-  const [loading,setLoading] = useState(true);
+  const [videoNote, setVideoNote] = useState(false);
+  const [loading, setLoading] = useState(true);
   const demo = demos[selected] ?? demos[0];
+  const preset = demoPreset(demo);
+  const caption = preset ? demonstrationCaptions[preset] : undefined;
+  const topic = preset ? demonstrationTopics[preset] : undefined;
   const available = Boolean(demo?.gifUrl) && !failed;
-  return (
-    <section id="demostracion" aria-label={`Demostración de ${name}`} className="scroll-mt-24 overflow-hidden rounded-3xl border border-white/20 bg-white text-slate-950 shadow-2xl">
-      <div className="border-b border-slate-200 px-5 py-4">
-        <h2 className="text-lg font-bold">Conoce {name} en acción</h2>
-        {demos.length > 1 && <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Elegir recorrido">
-          {demos.map((item, i) => <button key={i} type="button" aria-pressed={i === selected} onClick={() => { setSelected(i); setPlaying(false); setFailed(false); setLoading(true); }} className="rounded-lg border px-3 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={i === selected ? { backgroundColor: color, borderColor: color, color: "white" } : { borderColor: "#cbd5e1", color: "#334155" }}>{item.title}</button>)}
-        </div>}
-      </div>
-      <div className="relative aspect-[1.48] overflow-hidden bg-slate-100">
-        {available && (playing || demo.posterUrl) ? (
-          <img key={`${selected}-${playing}`} src={playing ? demo.gifUrl! : demo.posterUrl!} alt={`Vista de ${name}: ${demo.title}`} width={1000} height={690} decoding="async" onLoad={()=>setLoading(false)} onError={() => { setFailed(true); setPlaying(false); setLoading(false); }} className="absolute inset-0 h-full w-full object-contain" />
-        ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-5 text-center" role="status">
-            <MonitorPlay className="h-12 w-12" style={{ color }} aria-hidden="true" />
-            <strong>{available ? demo.title : "Demostración en preparación"}</strong>
-            <p className="max-w-xs text-sm text-slate-600">{available ? "Reproduce el recorrido para conocer la interfaz." : "Solicita una demo personalizada y conoce cómo puede ayudarte este producto."}</p>
-          </div>
-        )}
-        {available && (playing || demo.posterUrl) && loading && <div className="absolute inset-0 grid place-items-center bg-slate-100/90 p-4 text-sm font-semibold text-slate-700" role="status">Cargando recorrido…</div>}
-      </div>
-      <div className="space-y-3 p-5">
-        {available ? <button type="button" onClick={() => { setLoading(true); setPlaying(v => !v); }} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ backgroundColor: color }}>{playing ? <Square size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}{playing ? "Detener recorrido" : "Reproducir recorrido"}</button> : <button type="button" onClick={onContact} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold text-white" style={{ backgroundColor: color }}>Solicitar demostración <ArrowRight size={17} /></button>}
-        <div className="border-t border-slate-200 pt-3">
-          <p className="text-sm font-semibold">¿Quieres conocer cómo funciona realmente este producto?</p>
-          {youtubeEnabled && (youtubeUrl ? <a href={youtubeUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-4 py-2 text-sm font-bold text-white hover:bg-red-800"><Youtube size={20} /> Ver en YouTube <span className="sr-only">(abre en una pestaña nueva)</span></a> : <div><button type="button" onClick={()=>setVideoNote(true)} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-4 py-2 text-sm font-bold text-white hover:bg-red-800"><Youtube size={20} /> Ver en YouTube</button><p className="mt-1 text-xs text-slate-600" role="status">{videoNote ? `El video oficial de ${name} estará disponible próximamente.` : "Video próximamente."}</p></div>)}
-          <button type="button" onClick={onContact} className="mt-3 block text-sm font-semibold underline underline-offset-4" style={{ color }}>Habla con nuestro equipo</button>
+  const showImage = available && (playing || demo.posterUrl);
+  return <section id="demostracion" className="dxp-section" aria-label={`Demostración de ${product.name}`}>
+    <div className="dxp-shell"><div className="dxp-demo-panel">
+      <div className="dxp-demo-copy">
+        <span className="dxp-eyebrow">Demostración del producto</span>
+        <h2>¿Quieres conocer cómo funciona realmente este producto?</h2>
+        <p className="dxp-lede">Descubre cómo {product.name} puede ayudarte en el día a día, a través de una demostración breve de su interfaz.</p>
+        <div className="dxp-demo-topic" aria-live="polite"><strong>{topic?.[0] || (available ? demo.title : "Demostración personalizada")}</strong><span>{topic?.[1] || (available ? "Reproduce el recorrido para conocer la interfaz." : "Nuestro equipo puede mostrarte cómo funciona el producto y resolver tus dudas.")}</span></div>
+        <div className="dxp-actions">
+          {youtubeEnabled && (youtubeUrl ? <a className="dxp-btn youtube" href={youtubeUrl} target="_blank" rel="noopener noreferrer"><Youtube size={20} aria-hidden="true"/> Ver en YouTube<span className="sr-only"> (abre en una pestaña nueva)</span></a> : <button type="button" className="dxp-btn youtube" onClick={()=>setVideoNote(true)}><Youtube size={20} aria-hidden="true"/> Ver en YouTube</button>)}
+          <button type="button" className="dxp-btn outline" onClick={onContact}>Solicitar una demo</button>
         </div>
+        {youtubeEnabled&&!youtubeUrl&&<p className="dxp-video-note" role="status">{videoNote ? `El video oficial de ${product.name} estará disponible próximamente.` : "Video oficial pendiente de publicación."}</p>}
       </div>
-    </section>
-  );
+      <div className={`dxp-demo-media ${available ? 'recorded' : ''}`}>
+        {demos.length > 1 && <div className="dxp-demo-switch" role="group" aria-label="Elegir recorrido">{demos.map((item,i)=><button type="button" key={i} className="dxp-btn" aria-pressed={i===selected} onClick={()=>{setSelected(i);setPlaying(false);setFailed(false);setLoading(true)}}>{item.title}</button>)}</div>}
+        {showImage ? <div className="dxp-recorded-screen"><img key={`${selected}-${playing}`} src={playing ? demo.gifUrl! : demo.posterUrl!} alt={caption?.alt || `Vista de ${product.name}: ${demo.title}`} width={1150} height={790} loading={playing ? "eager" : "lazy"} decoding="async" onLoad={()=>setLoading(false)} onError={()=>{setFailed(true);setPlaying(false);setLoading(false)}}/>{loading&&playing&&<div className="dxp-loading" role="status">Cargando recorrido…</div>}</div> :
+        <div className="dxp-demo-await"><span className="dxp-play-frame" aria-hidden="true"><Play size={22}/></span><ProductLogo product={product}/><strong>{available ? demo.title : failed ? "No se pudo cargar la demostración" : "Demostración en preparación"}</strong><span>{available ? "Reproduce el recorrido para conocer la interfaz." : "Solicita una demostración personalizada y conoce cómo puede ayudarte el producto."}</span></div>}
+        {available&&<div className="dxp-recorded-controls"><button type="button" className="dxp-btn white" aria-pressed={playing} onClick={()=>{setLoading(true);setPlaying(v=>!v)}}>{playing ? <Square size={17} aria-hidden="true"/> : <Play size={17} aria-hidden="true"/>}{playing ? "Detener GIF" : `Reproducir GIF${caption ? ` · ${caption.seconds} s` : ""}`}</button><span>{caption?.caption || demo.title}</span></div>}
+      </div>
+    </div></div>
+  </section>;
 }

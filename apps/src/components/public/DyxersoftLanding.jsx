@@ -290,45 +290,16 @@ function HomePage() {
 
   return (
     <main className="overflow-hidden">
-        <section className="blue-hero relative  overflow-hidden">
-          <div className="absolute inset-x-0 top-0 h-1 bg-secondary/70" />
-          <div className="section-container relative z-10 grid  grid-cols-1 items-center gap-12 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:py-20">
-            <motion.div initial={false} className="space-y-8">
-              <div className="inline-flex items-center gap-2 rounded-full border border-secondary/20 bg-secondary/10 px-4 py-2 text-sm font-semibold text-secondary">
-                Software empresarial, datos e inteligencia aplicada
-              </div>
-              <div className="space-y-6">
-                <h1 className="max-w-5xl text-4xl font-black leading-[1.02] text-foreground md:text-6xl lg:text-6xl">
-                  Tecnología que conecta tu negocio.
-                </h1>
-                <p className="text-lg leading-8 text-muted-foreground md:text-xl">
-                  Dyxersoft desarrolla plataformas SaaS, productos empresariales y soluciones de datos para digitalizar operaciones, automatizar procesos y convertir información en decisiones.
-                </p>
-              </div>
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <Button size="lg" className="bg-primary text-primary-foreground shadow-sm transition-all duration-200 hover:bg-primary/90 active:scale-[0.98]" onClick={() => scrollTo('#productos')}>
-                  Explorar productos
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-                <Button size="lg" variant="outline" onClick={() => scrollTo('#contacto')} className="border-border bg-card text-foreground hover:bg-muted">
-                  Hablar con Dyxersoft
-                </Button>
-              </div>
-              <div className="grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
-                {benefits.map((item) => (
-                  <div key={item.label} className="enterprise-card top-accent rounded-lg p-4">
-                    <p className="text-lg font-black text-secondary">{item.value}</p>
-                    <p className="mt-1 text-sm font-semibold text-muted-foreground">{item.label}</p>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-            <motion.div initial={false} className="relative min-w-0">
-              <FeaturedProducts />
-            </motion.div>
+        <section className="dx-products dxp-home-hero">
+          <div className="dxp-shell dxp-hero-grid">
+            <div><span className="dxp-eyebrow">Software empresarial · Datos · IA</span><h1>Tecnología que conecta tu negocio.</h1>
+              <p>Transformamos procesos en soluciones digitales. Automatiza operaciones, conecta tus datos y toma decisiones con información confiable.</p>
+              <div className="dxp-actions"><button type="button" className="dxp-btn primary" onClick={()=>scrollTo('#contacto')}>Hablemos de tu proyecto</button><button type="button" className="dxp-btn secondary" onClick={()=>scrollTo('#productos')}>Explorar productos</button></div>
+              <div className="dxp-home-note"><span>Soluciones a medida</span><span>Productos especializados</span><span>Soporte continuo</span></div>
+            </div>
+            <FeaturedProducts />
           </div>
         </section>
-
         <ProductEcosystem />
 
         <section className="bg-background py-20">
