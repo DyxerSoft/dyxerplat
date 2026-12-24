@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, BarChart, Briefcase, Database, Gauge, ShoppingCart, Workflow } from 'lucide-react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { productIdentity } from '@/lib/products/identity';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -26,7 +26,6 @@ export function statusClass(status) {
 }
 
 export default function ProductCards({ products, compact = false }) {
-  const reduceMotion = useReducedMotion();
   return (
     <div className={compact ? 'grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3' : 'grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3'}>
       {products.map((product, index) => {
@@ -35,7 +34,7 @@ export default function ProductCards({ products, compact = false }) {
         return (
           <motion.article
             key={product.slug}
-            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            initial={false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.18 }}
             transition={{ duration: 0.4, delay: index * 0.05 }}

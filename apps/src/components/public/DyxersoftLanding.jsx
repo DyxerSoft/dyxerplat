@@ -292,13 +292,13 @@ function HomePage() {
     <main className="overflow-hidden">
         <section className="blue-hero relative  overflow-hidden">
           <div className="absolute inset-x-0 top-0 h-1 bg-secondary/70" />
-          <div className="section-container relative z-10 grid  grid-cols-1 items-center gap-12 py-16 lg:grid-cols-[1fr_0.92fr] lg:py-20">
-            <motion.div initial={reducedMotion ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="space-y-8">
+          <div className="section-container relative z-10 grid  grid-cols-1 items-center gap-12 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:py-20">
+            <motion.div initial={false} className="space-y-8">
               <div className="inline-flex items-center gap-2 rounded-full border border-secondary/20 bg-secondary/10 px-4 py-2 text-sm font-semibold text-secondary">
                 Software empresarial, datos e inteligencia aplicada
               </div>
               <div className="space-y-6">
-                <h1 className="max-w-5xl text-4xl font-black leading-[1.02] text-foreground md:text-6xl lg:text-7xl">
+                <h1 className="max-w-5xl text-4xl font-black leading-[1.02] text-foreground md:text-6xl lg:text-6xl">
                   Tecnología que conecta tu negocio.
                 </h1>
                 <p className="text-lg leading-8 text-muted-foreground md:text-xl">
@@ -323,7 +323,7 @@ function HomePage() {
                 ))}
               </div>
             </motion.div>
-            <motion.div initial={reducedMotion ? false : { opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, delay: 0.15 }} className="relative">
+            <motion.div initial={false} className="relative min-w-0">
               <FeaturedProducts />
             </motion.div>
           </div>

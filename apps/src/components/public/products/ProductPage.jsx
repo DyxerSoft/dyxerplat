@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Activity, ArrowRight, Check, Layers, Target, Users, Workflow } from 'lucide-react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { getRelatedProducts } from '@/lib/products/catalog';
 import { getMeasurementService } from '@/lib/measurement';
@@ -13,13 +13,13 @@ import ProductDemonstration from './ProductDemonstration';
 /** @param {{ product: any, demonstration?: any, configuredPlans?: Array<{ id?: string, name: string, price: number, currency: string, benefits: string[], additionalInfo: string | null, cardColor?: string, pdfMediaId?: string | null }> }} props */
 export default function ProductPage({ product, demonstration, configuredPlans = [] }) {
   const router = useRouter();
-  const reducedMotion = useReducedMotion();
+
   const visual = productIdentity(product.slug, product.logoUrl);
   const relatedProducts = getRelatedProducts(product);
   const requestInformation = (planName) => {
     getMeasurementService()?.trackDemoClicked(product.slug);
     try { sessionStorage.setItem('dyxersoft_contact_servicio', product.slug); if(typeof planName==='string')sessionStorage.setItem('dyxersoft_contact_asunto', `Consulta sobre el plan ${planName} de ${product.name}`); } catch {}
-    router.push('/#contacto');
+    router.push(`/?producto=${encodeURIComponent(product.slug)}#contacto`);
   };
 
   return (
@@ -40,7 +40,7 @@ export default function ProductPage({ product, demonstration, configuredPlans = 
           </header>
 
           <div id="inicio" className="grid items-center gap-12 pt-14 lg:grid-cols-[0.9fr_1.1fr] lg:pt-20">
-            <motion.div initial={reducedMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
+            <motion.div initial={false}>
               <div className="mb-6 flex flex-wrap items-center gap-3">
                 <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-wider">{product.platform}</span>
                 <span className="text-xs font-semibold text-white/70">{product.status}</span>
@@ -62,16 +62,16 @@ export default function ProductPage({ product, demonstration, configuredPlans = 
 
       <section className="border-b border-slate-200 bg-slate-50 py-5">
         <div className="section-container grid gap-3 md:grid-cols-3">
-          {[product.useCases[0] || product.platformDescription, product.capabilities[0] || product.shortDescription, product.workflow[0] || 'Acompañamiento de nuestro equipo'].map((item, index) => <div key={`${index}-${item}`} className="flex items-center gap-3 rounded-xl bg-white px-5 py-4 shadow-sm"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black text-white" style={{ backgroundColor: visual.primary }}><Check className="h-5 w-5" aria-hidden="true"/></span><span className="text-sm font-semibold text-slate-800">{item}</span></div>)}
+          {[...new Set([...product.useCases, ...product.capabilities, ...product.workflow, "Acompañamiento de nuestro equipo"])].slice(0,3).map((item, index) => <div key={`${index}-${item}`} className="flex items-center gap-3 rounded-xl bg-white px-5 py-4 shadow-sm"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black text-white" style={{ backgroundColor: visual.primary }}><Check className="h-5 w-5" aria-hidden="true"/></span><span className="text-sm font-semibold text-slate-800">{item}</span></div>)}
         </div>
       </section>
 
       <section id="capacidades" className="scroll-mt-20 py-16 md:py-20">
         <div className="section-container">
           <div className="mx-auto max-w-3xl text-center"><p className="w-full text-center text-sm font-bold uppercase tracking-[0.18em]" style={{ color: visual.primary }}>Qué puedes hacer</p><h2 className="mt-3 text-center text-3xl font-black md:text-5xl">Todo tu proceso, bajo control.</h2><p className="mt-4 text-center text-lg leading-7 text-slate-600">{product.shortDescription}</p></div>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{product.capabilities.slice(0, 8).map((capability, index) => {
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{product.capabilities.map((capability, index) => {
             const Icon = [Users, Activity, Workflow, Layers][index % 4];
-            return <article key={capability} className="rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:shadow-lg"><Icon className="mb-5 h-7 w-7" style={{ color: visual.primary }}/><h3 className="font-bold">{capability}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{product.useCases[index % Math.max(product.useCases.length, 1)] || product.shortDescription}</p></article>;
+            return <article key={capability} className="rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:shadow-lg"><Icon className="mb-5 h-7 w-7" style={{ color: visual.primary }}/><h3 className="font-bold">{capability}</h3></article>;
           })}</div>
         </div>
       </section>

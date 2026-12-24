@@ -99,7 +99,8 @@ yarn db:deploy
 yarn typecheck
 cd apps
 node --import tsx --test test/*.test.mjs
-# Opcional: con DATABASE_URL de una base local desechable cuyo nombre termine en "qa"
+# Opcional: sembrar admin local con yarn db:seed; configurar SUPER_ADMIN_EMAIL,
+# SUPER_ADMIN_PASSWORD, JWT_SECRET y DATABASE_URL local cuyo nombre termine en "qa"
 node --import tsx test/productDemonstrations.integration.mts
 ```
 

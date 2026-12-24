@@ -19,7 +19,7 @@ function Footer() {
       <div className="section-container py-12">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-[1.3fr_1fr_0.8fr_1fr]">
           <div className="space-y-4">
-            <div className="flex items-center gap-3"><span className="rounded-lg bg-white p-2"><img src="/brand/corporate.webp" alt="Dyxersoft" width={156} height={48} loading="lazy" className="h-12 w-auto max-w-[156px] object-contain"/></span></div>
+            <div className="flex items-center gap-3"><span className="rounded-lg bg-[#061b3d] p-2"><img src="/brand/corporate.webp" alt="Dyxersoft" width={156} height={48} loading="lazy" className="h-12 w-auto max-w-[156px] object-contain"/></span></div>
             <p className="text-sm leading-relaxed text-muted-foreground">Plataformas empresariales, soluciones de datos y automatización para operar con más control y tomar mejores decisiones.</p>
           </div>
           <div className="space-y-4">

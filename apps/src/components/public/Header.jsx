@@ -52,7 +52,7 @@ function Header() {
       <div className="section-container">
         <div className="flex h-16 items-center justify-between md:h-20">
           <Link href="/" className="flex items-center gap-3 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background" aria-label="Volver al inicio de Dyxersoft">
-            <span className="flex h-12 items-center rounded-lg bg-white px-2"><img src="/brand/corporate.webp" width={156} height={44} alt="Dyxersoft" className="h-10 w-auto max-w-[156px] object-contain" /></span>
+            <span className="flex h-12 items-center rounded-lg bg-[#061b3d] px-2"><img src="/brand/corporate.webp" width={156} height={44} alt="Dyxersoft" className="h-10 w-auto max-w-[156px] object-contain" /></span>
           </Link>
 
           <nav className="hidden items-center gap-3 xl:flex" aria-label="Navegación principal">
