@@ -35,6 +35,8 @@ const serviceOptions = [
   ['dyxeranalytics', 'DyxerAnalytics'],
   ['pigim', 'PIGIM'],
   ['bespa', 'Bespa'],
+  ['dyxersignature', 'DyxerSignature'],
+  ['bespaerp', 'Bespa ERP'],
   ['desarrollo-saas', 'Desarrollo SaaS'],
   ['software-personalizado', 'Software personalizado'],
   ['ingenieria-datos-bi', 'Ingeniería de datos / BI'],
@@ -66,6 +68,8 @@ function ContactForm() {
   useEffect(() => {
     try {
       const preferredService = sessionStorage.getItem('dyxersoft_contact_servicio');
+      const preferredSubject = sessionStorage.getItem('dyxersoft_contact_asunto');
+      if(preferredSubject){setValue('asunto',preferredSubject,{shouldValidate:true});sessionStorage.removeItem('dyxersoft_contact_asunto');}
       if (preferredService) {
         setValue('servicio', preferredService, { shouldValidate: true });
         sessionStorage.removeItem('dyxersoft_contact_servicio');

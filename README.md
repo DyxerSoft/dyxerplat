@@ -82,3 +82,25 @@ La fuente **Dyxersoft Web** (`client_type: web`) ya existe en Ads Manager con Pi
 Para validar eventos reales sin mezclar métricas, usa una sesión de prueba de Pixel en Ads Manager; los tests locales usan mocks y no contactan OpenAI ni Metricool.
 
 Cloudflare Web Analytics usa el sitio existente `dyxersoft.com` y el snippet oficial con `NEXT_PUBLIC_CLOUDFLARE_WEB_ANALYTICS_TOKEN`. Obtén el token de **Manage site** en Cloudflare Web Analytics; el token es público y se añade al HTML del navegador. El beacon solo se inserta tras aceptar medición y Cloudflare reconoce navegaciones SPA automáticamente. Si se agrega CSP, permitir `https://static.cloudflareinsights.com` en `script-src` y `https://cloudflareinsights.com` en `connect-src` para este sitio no proxied.
+
+### Rediseño público y demostraciones por producto
+
+En **Catálogo → Productos y planes**, cada ficha incluye «Demostración del producto»:
+- Mostrar botón de YouTube: casilla independiente. Activada sin URL, muestra un botón provisional con aviso; desactivada, no hay botón rojo. Solo se admiten enlaces HTTPS de YouTube.
+- GIF principal y segundo recorrido opcional, hasta 1 MB cada uno. Ver vista previa, reemplazar o quitar, y guardar la ficha. Suprimir un GIF conserva el producto y presenta un mensaje para solicitar una demo. En DyxerSales se mantienen las dos vistas Comercio electrónico e Inmobiliaria.
+- La migración inicializa los recorridos de la propuesta para los productos existentes (sin sobrescribir descripciones ni planes). Los logos y colores de la marca están en `apps/public/brand` y `apps/src/lib/products/identity.ts`; el logo que se cargue desde la plataforma tiene prioridad.
+- Los GIF se obtienen de capturas de los repositorios funcionales en un entorno local con datos de demostración. PIGIM: `feat/desing-system` (7d9a2b187bb1393552ca3499ce4f74c1942fc35b). DyxerSales inmobiliaria: `inmobiliaria/requirements` (26471ee569ef0382fc5f2b8cff1a7dad2deacc00). No representan transacciones reales ni nuevos entornos productivos.
+- Los GIF iniciales no se descargan hasta que el usuario pulsa Reproducir; el póster WebP y dimensiones fijas mejoran el tiempo de carga y reducen desplazamientos del contenido.
+
+Validación local (base aislada, no producción):
+```sh
+yarn db:generate
+yarn db:deploy
+yarn typecheck
+cd apps
+node --import tsx --test test/*.test.mjs
+# Opcional: con DATABASE_URL de una base local desechable cuyo nombre termine en "qa"
+node --import tsx test/productDemonstrations.integration.mts
+```
+
+La integración valida la migración, persistencia de GIF subido, activar/desactivar YouTube, quitar GIF, visibilidad y eliminación de un producto de prueba. Los planes, PDF, contacto y medición siguen usando las rutas originales.

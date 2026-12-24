@@ -1,10 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Facebook, Linkedin, Mail, MapPin, Phone } from 'lucide-react';
 import logoDx from '@/assets/dyxersoft-logo-new.png';
-import { productPlatforms } from '@/lib/products/catalog';
+import { publicCatalog } from '@/lib/products/catalog';
 import { getMeasurementService, openMeasurementPreferences } from '@/lib/measurement';
 
 const assetSrc = (asset) => (typeof asset === 'string' ? asset : asset.src);
@@ -12,17 +12,19 @@ const linkedInUrl = 'https://www.linkedin.com/company/dyxersoft';
 const facebookUrl = 'https://www.facebook.com/share/1KwhxcATJr/';
 
 function Footer() {
+  const [managed,setManaged]=useState(null);
+  useEffect(()=>{let active=true;fetch('/api/v1/products/public').then(r=>r.json()).then(p=>{if(active&&p?.success&&Array.isArray(p.data))setManaged(p.data)}).catch(()=>{});return()=>{active=false}},[]);
   return (
     <footer className="border-t border-border bg-background text-foreground">
       <div className="section-container py-12">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-[1.3fr_1fr_0.8fr_1fr]">
           <div className="space-y-4">
-            <div className="flex items-center gap-3"><img src={assetSrc(logoDx)} alt="Dyxersoft" className="h-12 w-auto max-w-[150px] object-contain" /><div><h3 className="text-2xl font-bold">Dyxersoft</h3><p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary">Software empresarial, datos e IA</p></div></div>
+            <div className="flex items-center gap-3"><span className="rounded-lg bg-white p-2"><img src="/brand/corporate.webp" alt="Dyxersoft" width={156} height={48} loading="lazy" className="h-12 w-auto max-w-[156px] object-contain"/></span></div>
             <p className="text-sm leading-relaxed text-muted-foreground">Plataformas empresariales, soluciones de datos y automatización para operar con más control y tomar mejores decisiones.</p>
           </div>
           <div className="space-y-4">
             <h4 className="text-lg font-semibold">Productos</h4>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2">{productPlatforms.flatMap((platform) => platform.products).map((product) => <Link key={product.slug} href={`/products/${product.slug}`} className="text-sm text-muted-foreground transition-colors hover:text-primary">{product.name}</Link>)}</div>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2">{publicCatalog(managed).map((product) => <Link key={product.slug} href={`/products/${product.slug}`} className="text-sm text-muted-foreground transition-colors hover:text-primary">{product.name}</Link>)}</div>
           </div>
           <div className="space-y-4">
             <h4 className="text-lg font-semibold">Empresa</h4>

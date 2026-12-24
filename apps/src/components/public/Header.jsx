@@ -7,11 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { ArrowRight, ChevronDown, Menu, Moon, Sun } from 'lucide-react';
 import logoDx from '@/assets/dyxersoft-logo-new.png';
-import { productPlatforms } from '@/lib/products/catalog';
+import { productPlatforms, publicCatalog } from '@/lib/products/catalog';
 
 const assetSrc = (asset) => (typeof asset === 'string' ? asset : asset.src);
 
 function Header() {
+  const [managedProducts,setManagedProducts] = useState(null);
+  useEffect(()=>{let active=true;fetch("/api/v1/products/public").then(r=>r.json()).then(p=>{if(active&&p?.success&&Array.isArray(p.data))setManagedProducts(p.data)}).catch(()=>{});return()=>{active=false}},[]);
+  const groups=productPlatforms.map(group=>({...group,products:publicCatalog(managedProducts).filter(p=>p.platform===group.name)})).filter(group=>group.products.length);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [isProductsOpen, setIsProductsOpen] = useState(false);
@@ -23,6 +26,14 @@ function Header() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(()=>{
+    if(!isProductsOpen)return;
+    const close=(event)=>{if(!event.target.closest('#products-navigation'))setIsProductsOpen(false)};
+    const escape=(event)=>{if(event.key==='Escape')setIsProductsOpen(false)};
+    document.addEventListener('pointerdown',close);document.addEventListener('keydown',escape);
+    return()=>{document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',escape)};
+  },[isProductsOpen]);
 
   const navLinks = [
     { name: 'Inicio', href: '/' },
@@ -41,12 +52,11 @@ function Header() {
       <div className="section-container">
         <div className="flex h-16 items-center justify-between md:h-20">
           <Link href="/" className="flex items-center gap-3 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background" aria-label="Volver al inicio de Dyxersoft">
-            <img src={assetSrc(logoDx)} alt="Dyxersoft" className="h-11 w-auto max-w-[110px] object-contain" />
-            <span className="flex flex-col leading-none"><span className="text-lg font-bold tracking-wide text-foreground">Dyxersoft</span><span className="mt-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary">Software, datos e IA</span></span>
+            <span className="flex h-12 items-center rounded-lg bg-white px-2"><img src="/brand/corporate.webp" width={156} height={44} alt="Dyxersoft" className="h-10 w-auto max-w-[156px] object-contain" /></span>
           </Link>
 
           <nav className="hidden items-center gap-3 xl:flex" aria-label="Navegación principal">
-            <div className="relative flex items-center gap-1">
+            <div id="products-navigation" className="relative flex items-center gap-1">
               <Link
                 href="/products"
                 className="flex h-8 items-center rounded-md px-1 text-sm font-medium text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
@@ -69,7 +79,7 @@ function Header() {
               {isProductsOpen && <div id="products-navigation-menu" className="absolute left-0 top-full mt-2 w-[620px] rounded-xl border border-border bg-card p-5 shadow-2xl">
                 <Link href="/products" onClick={() => setIsProductsOpen(false)} className="mb-5 block rounded-lg bg-muted p-3 text-sm font-bold text-foreground hover:text-primary">Todos los productos <span className="ml-2 text-secondary">→</span></Link>
                 <div className="grid grid-cols-3 gap-5">
-                  {productPlatforms.map((platform) => <div key={platform.name}><p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-secondary">{platform.name}</p>{platform.products.map((product) => <Link key={product.slug} href={`/products/${product.slug}`} onClick={() => setIsProductsOpen(false)} className="block py-1 text-sm text-muted-foreground transition hover:text-primary">{product.name}</Link>)}</div>)}
+                  {groups.map((platform) => <div key={platform.name}><p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-secondary">{platform.name}</p>{platform.products.map((product) => <Link key={product.slug} href={`/products/${product.slug}`} onClick={() => setIsProductsOpen(false)} className="block py-1 text-sm text-muted-foreground transition hover:text-primary">{product.name}</Link>)}</div>)}
                 </div>
               </div>}
             </div>
@@ -86,7 +96,7 @@ function Header() {
             <SheetContent side="right" className="w-[300px] overflow-y-auto border-border bg-background sm:w-[400px]">
               <nav className="mt-8 flex flex-col space-y-4" aria-label="Navegación móvil">
                 <Link href="/products" onClick={() => setIsOpen(false)} className="py-2 text-lg font-bold text-foreground transition-colors hover:text-primary">Productos</Link>
-                <div className="ml-3 space-y-2 border-l border-border pl-4">{productPlatforms.flatMap((platform) => platform.products).map((product) => <Link key={product.slug} href={`/products/${product.slug}`} onClick={() => setIsOpen(false)} className="block py-1 text-sm text-muted-foreground hover:text-primary">{product.name}</Link>)}</div>
+                <div className="ml-3 space-y-2 border-l border-border pl-4">{groups.flatMap((platform) => platform.products).map((product) => <Link key={product.slug} href={`/products/${product.slug}`} onClick={() => setIsOpen(false)} className="block py-1 text-sm text-muted-foreground hover:text-primary">{product.name}</Link>)}</div>
                 {navLinks.map((link) => <Link key={link.name} href={link.href} onClick={() => setIsOpen(false)} className="py-2 text-lg font-medium text-foreground transition-colors hover:text-primary">{link.name}</Link>)}
                 <Button type="button" variant="outline" onClick={toggleTheme} className="mt-2 justify-start border-border bg-card text-foreground hover:bg-muted">{isDark ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}{isDark ? 'Tema claro' : 'Tema oscuro'}</Button>
                 <Button asChild className="mt-4 bg-primary text-primary-foreground transition-all duration-200 hover:bg-primary/90 active:scale-[0.98]"><Link href="/#contacto" onClick={() => setIsOpen(false)}>Hablar con Dyxersoft</Link></Button>

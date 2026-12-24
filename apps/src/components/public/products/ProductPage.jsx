@@ -4,37 +4,21 @@ import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Activity, ArrowRight, Check, Layers, Target, Users, Workflow } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { getRelatedProducts } from '@/lib/products/catalog';
 import { getMeasurementService } from '@/lib/measurement';
-import DyxerCrmLogo from '@/app/(public)/logo/dyxercrm.png';
-import DyxerSalesLogo from '@/app/(public)/logo/dyxersales.png';
-import DyxerFinanceLogo from '@/app/(public)/logo/dyxerfinance.png';
-import DyxerFlowLogo from '@/app/(public)/logo/dyxerflow.png';
-import DyxerAnalyticsLogo from '@/app/(public)/logo/exec-ff51abba-e191-4fa9-8697-748406b03c85.png';
-import PigimLogo from '@/app/(public)/logo/pigim.png';
-import BespaLogo from '@/app/(public)/logo/bespa.png';
-
-const productVisuals = {
-  dyxercrm: { logo: DyxerCrmLogo, primary: '#3730a3', secondary: '#818cf8', hero: '#171447' },
-  dyxersales: { logo: DyxerSalesLogo, primary: '#713f12', secondary: '#d6a779', hero: '#3e261c' },
-  dyxerfinance: { logo: DyxerFinanceLogo, primary: '#166534', secondary: '#a3c98c', hero: '#102e26' },
-  dyxerflow: { logo: DyxerFlowLogo, primary: '#0e7490', secondary: '#67e8f9', hero: '#083747' },
-  dyxeranalytics: { logo: DyxerAnalyticsLogo, primary: '#6d28d9', secondary: '#c4b5fd', hero: '#2e155c' },
-  pigim: { logo: PigimLogo, primary: '#14532d', secondary: '#86efac', hero: '#123223' },
-  bespa: { logo: BespaLogo, primary: '#9a6a0a', secondary: '#facc15', hero: '#493510' }
-};
-
-/** @param {{ product: any, configuredPlans?: Array<{ id?: string, name: string, price: number, currency: string, benefits: string[], additionalInfo: string | null, cardColor?: string, pdfMediaId?: string | null }> }} props */
-export default function ProductPage({ product, configuredPlans = [] }) {
+import { productIdentity } from '@/lib/products/identity';
+import ProductDemonstration from './ProductDemonstration';
+/** @param {{ product: any, demonstration?: any, configuredPlans?: Array<{ id?: string, name: string, price: number, currency: string, benefits: string[], additionalInfo: string | null, cardColor?: string, pdfMediaId?: string | null }> }} props */
+export default function ProductPage({ product, demonstration, configuredPlans = [] }) {
   const router = useRouter();
-  const visual = productVisuals[product.slug] || { ...productVisuals.dyxercrm, logo: null };
-  const managedLogo = product.logoUrl ? { src: product.logoUrl } : null;
+  const reducedMotion = useReducedMotion();
+  const visual = productIdentity(product.slug, product.logoUrl);
   const relatedProducts = getRelatedProducts(product);
-  const requestInformation = () => {
+  const requestInformation = (planName) => {
     getMeasurementService()?.trackDemoClicked(product.slug);
-    try { sessionStorage.setItem('dyxersoft_contact_servicio', product.slug); } catch {}
+    try { sessionStorage.setItem('dyxersoft_contact_servicio', product.slug); if(typeof planName==='string')sessionStorage.setItem('dyxersoft_contact_asunto', `Consulta sobre el plan ${planName} de ${product.name}`); } catch {}
     router.push('/#contacto');
   };
 
@@ -45,10 +29,10 @@ export default function ProductPage({ product, configuredPlans = [] }) {
         <div className="section-container relative z-10 pb-16 pt-6 md:pb-24 md:pt-8">
           <header className="flex flex-wrap items-center justify-between gap-5">
             <Link href="/products" className="flex items-center gap-3 text-xl font-black text-white">
-              {(managedLogo || visual.logo) && <img src={(managedLogo || visual.logo).src} alt="" className="h-9 w-auto max-w-[130px] object-contain" />}{product.name}
+              {visual.logo ? <span className="flex h-14 w-40 items-center justify-center rounded-xl bg-white px-3"><img src={visual.logo} alt={product.name} className="max-h-11 max-w-full object-contain" /></span> : product.name}
             </Link>
-            <nav className="flex flex-wrap items-center gap-5 text-sm font-semibold text-white/85">
-              <a href="#inicio" className="hover:text-white">Inicio</a><a href="#capacidades" className="hover:text-white">Características</a>
+            <nav className="flex flex-wrap items-center gap-4 text-sm font-semibold text-white/85">
+              <Link href="/products" className="hover:text-white">Todos los productos</Link><a href="#demostracion" className="hover:text-white">Demostración</a><a href="#capacidades" className="hover:text-white">Características</a>
               {configuredPlans.length > 0 && <a href="#planes" className="hover:text-white">Planes</a>}
               <a href="#contacto" className="hover:text-white">Contacto</a>
             </nav>
@@ -56,13 +40,13 @@ export default function ProductPage({ product, configuredPlans = [] }) {
           </header>
 
           <div id="inicio" className="grid items-center gap-12 pt-14 lg:grid-cols-[0.9fr_1.1fr] lg:pt-20">
-            <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
+            <motion.div initial={reducedMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
               <div className="mb-6 flex flex-wrap items-center gap-3">
                 <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-wider">{product.platform}</span>
                 <span className="text-xs font-semibold text-white/70">{product.status}</span>
               </div>
               <p className="text-sm font-bold uppercase tracking-[0.2em]" style={{ color: visual.secondary }}>{product.tagline}</p>
-              <span className="mt-3 inline-flex rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-white/90">{product.status}</span>
+
               <h1 className="mt-4 max-w-2xl text-4xl font-black leading-[1.06] md:text-6xl">{product.name}</h1>
               <p className="mt-6 max-w-2xl text-lg leading-8 text-white/85">{product.description}</p>
               <div className="mt-8 flex flex-wrap gap-3">
@@ -71,29 +55,14 @@ export default function ProductPage({ product, configuredPlans = [] }) {
               </div>
             </motion.div>
 
-            <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, delay: 0.08 }} className="rounded-2xl border border-white/60 bg-white p-3 text-slate-900 shadow-2xl md:p-4">
-              <div className="flex items-center justify-between gap-4 border-b border-slate-200 px-3 pb-3">
-                <div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-rose-400"/><span className="h-2.5 w-2.5 rounded-full bg-amber-400"/><span className="h-2.5 w-2.5 rounded-full bg-emerald-400"/><strong className="ml-2 text-sm">{product.name}</strong></div>
-                <span className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600">Vista general⌄</span>
-              </div>
-              <div className="grid gap-3 p-3 sm:grid-cols-[0.72fr_1.28fr] md:p-4">
-                <div className="rounded-xl p-4 text-white" style={{ backgroundColor: visual.hero }}>
-                  <p className="text-xs font-bold text-white/60">{product.name}</p>
-                  <div className="mt-5 space-y-2">{(product.workflow.length ? product.workflow : product.capabilities).slice(0, 5).map((item, index) => <div key={item} className="flex items-center gap-2 rounded-lg px-2 py-2 text-xs" style={{ backgroundColor: index === 0 ? `${visual.primary}` : 'rgba(255,255,255,.08)' }}><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: visual.secondary }}/>{item}</div>)}</div>
-                </div>
-                <div className="space-y-3">
-                  <div className="grid grid-cols-2 gap-3">{product.capabilities.slice(0, 2).map((item, index) => <div key={item} className="rounded-xl border border-slate-200 bg-slate-50 p-3"><p className="text-xs font-semibold text-slate-500">{item}</p><p className="mt-2 text-xl font-black" style={{ color: visual.primary }}>{index === 0 ? 'Activo' : 'En marcha'}</p></div>)}</div>
-                  <div className="rounded-xl border border-slate-200 p-4"><div className="flex items-center justify-between"><strong className="text-sm">{product.platformDescription}</strong><Activity className="h-4 w-4" style={{ color: visual.primary }}/></div><div className="mt-5 flex h-24 items-end gap-2">{[42, 65, 50, 82, 58, 94, 72, 100, 78].map((height, index) => <span key={index} className="flex-1 rounded-t-md" style={{ height: `${height}%`, backgroundColor: visual.primary, opacity: 0.35 + index * 0.07 }}/>)}</div></div>
-                </div>
-              </div>
-            </motion.div>
+            <ProductDemonstration key={product.slug} name={product.name} {...demonstration} color={visual.primary} onContact={requestInformation} />
           </div>
         </div>
       </section>
 
       <section className="border-b border-slate-200 bg-slate-50 py-5">
         <div className="section-container grid gap-3 md:grid-cols-3">
-          {[product.useCases[0] || product.platformDescription, product.capabilities[0] || product.shortDescription, product.workflow[0] || 'Acompañamiento de nuestro equipo'].map((item, index) => <div key={`${index}-${item}`} className="flex items-center gap-3 rounded-xl bg-white px-5 py-4 shadow-sm"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black text-white" style={{ backgroundColor: visual.primary }}>0{index + 1}</span><span className="text-sm font-semibold text-slate-800">{item}</span></div>)}
+          {[product.useCases[0] || product.platformDescription, product.capabilities[0] || product.shortDescription, product.workflow[0] || 'Acompañamiento de nuestro equipo'].map((item, index) => <div key={`${index}-${item}`} className="flex items-center gap-3 rounded-xl bg-white px-5 py-4 shadow-sm"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black text-white" style={{ backgroundColor: visual.primary }}><Check className="h-5 w-5" aria-hidden="true"/></span><span className="text-sm font-semibold text-slate-800">{item}</span></div>)}
         </div>
       </section>
 
@@ -121,7 +90,7 @@ export default function ProductPage({ product, configuredPlans = [] }) {
               <ul className="my-6 flex-1 space-y-3">{plan.benefits.map((benefit) => <li key={benefit} className="flex gap-2 text-sm leading-5 text-slate-700"><Check className="h-4 w-4 shrink-0" style={{ color }}/>{benefit}</li>)}</ul>
               {plan.additionalInfo && <p className="mb-5 text-sm leading-6 text-slate-600">{plan.additionalInfo}</p>}
               {plan.pdfMediaId && <a href={`/api/v1/media/${plan.pdfMediaId}?download=1`} className="mb-3 inline-flex w-full items-center justify-center rounded-lg border px-4 py-2.5 text-sm font-bold transition hover:bg-slate-50" style={{ borderColor: color, color }} download>Descargar PDF</a>}
-              <Button onClick={requestInformation} className="w-full font-bold text-white hover:opacity-90" style={{ backgroundColor: color }}>Elegir plan</Button>
+              <Button onClick={()=>requestInformation(plan.name)} className="w-full font-bold text-white hover:opacity-90" style={{ backgroundColor: color }}>Elegir plan</Button>
             </article>;
           })}</div>
         </div>

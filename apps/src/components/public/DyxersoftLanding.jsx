@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   AlertCircle,
   ArrowRight,
@@ -37,6 +37,7 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel';
 import ContactForm from '@/components/public/ContactForm.jsx';
+import FeaturedProducts from '@/components/public/products/FeaturedProducts.jsx';
 import ProductEcosystem from '@/components/public/products/ProductEcosystem.jsx';
 import { getMeasurementService } from '@/lib/measurement';
 import logoDx from '@/assets/dyxersoft-logo-new.png';
@@ -56,11 +57,12 @@ const SITE_DESCRIPTION =
 const OG_IMAGE_URL = `${SITE_URL}og-dyxersoft.jpg`;
 
 function HomePage() {
+  const reducedMotion=useReducedMotion();
   const [projectCarouselApi, setProjectCarouselApi] = useState(null);
   const [isProjectCarouselPaused, setIsProjectCarouselPaused] = useState(false);
 
   useEffect(() => {
-    if (!projectCarouselApi || isProjectCarouselPaused) {
+    if (!projectCarouselApi || isProjectCarouselPaused || reducedMotion) {
       return undefined;
     }
 
@@ -69,12 +71,12 @@ function HomePage() {
     }, 4200);
 
     return () => window.clearInterval(intervalId);
-  }, [projectCarouselApi, isProjectCarouselPaused]);
+  }, [projectCarouselApi, isProjectCarouselPaused, reducedMotion]);
 
   const scrollTo = (selector) => {
     const element = document.querySelector(selector);
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+      element.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
     }
   };
 
@@ -288,16 +290,16 @@ function HomePage() {
 
   return (
     <main className="overflow-hidden">
-        <section className="blue-hero relative min-h-[calc(100vh-5rem)] overflow-hidden">
+        <section className="blue-hero relative  overflow-hidden">
           <div className="absolute inset-x-0 top-0 h-1 bg-secondary/70" />
-          <div className="section-container relative z-10 grid min-h-[calc(100vh-5rem)] grid-cols-1 items-center gap-12 py-16 lg:grid-cols-[1fr_0.92fr] lg:py-20">
-            <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="space-y-8">
+          <div className="section-container relative z-10 grid  grid-cols-1 items-center gap-12 py-16 lg:grid-cols-[1fr_0.92fr] lg:py-20">
+            <motion.div initial={reducedMotion ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="space-y-8">
               <div className="inline-flex items-center gap-2 rounded-full border border-secondary/20 bg-secondary/10 px-4 py-2 text-sm font-semibold text-secondary">
                 Software empresarial, datos e inteligencia aplicada
               </div>
               <div className="space-y-6">
                 <h1 className="max-w-5xl text-4xl font-black leading-[1.02] text-foreground md:text-6xl lg:text-7xl">
-                  Tecnología para operar, conectar y entender mejor tu negocio.
+                  Tecnología que conecta tu negocio.
                 </h1>
                 <p className="text-lg leading-8 text-muted-foreground md:text-xl">
                   Dyxersoft desarrolla plataformas SaaS, productos empresariales y soluciones de datos para digitalizar operaciones, automatizar procesos y convertir información en decisiones.
@@ -321,34 +323,8 @@ function HomePage() {
                 ))}
               </div>
             </motion.div>
-            <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, delay: 0.15 }} className="relative">
-              <div className="surface-panel glow-border rounded-xl p-5 md:p-7">
-                <div className="mb-8 flex items-center gap-3">
-                  <img src={assetSrc(logoDx)} alt="Dyxersoft" className="h-12 w-auto max-w-[150px] object-contain" />
-                  <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground">Dyxersoft</p>
-                    <h2 className="text-2xl font-black text-foreground">Connected business software</h2>
-                  </div>
-                </div>
-                <div className="space-y-4">
-                  {[
-                    ['Business Platform', 'DyxerCRM · DyxerSales · DyxerFinance'],
-                    ['Data Platform', 'DyxerFlow · DyxerAnalytics'],
-                    ['Operations', 'PIGIM · Bespa'],
-                  ].map(([platform, products], index) => (
-                    <div key={platform} className="rounded-xl border border-border bg-background/45 p-4">
-                      <div className="flex items-center justify-between gap-4">
-                        <p className="font-bold text-foreground">{platform}</p>
-                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-black text-primary-foreground">{index + 1}</span>
-                      </div>
-                      <p className="mt-2 text-sm text-muted-foreground">{products}</p>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-6 rounded-xl border border-secondary/20 bg-secondary/10 p-4 text-sm font-semibold text-secondary">
-                  Productos especializados, conectados por una misma visión de negocio.
-                </div>
-              </div>
+            <motion.div initial={reducedMotion ? false : { opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, delay: 0.15 }} className="relative">
+              <FeaturedProducts />
             </motion.div>
           </div>
         </section>
