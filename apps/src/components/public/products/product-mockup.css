@@ -241,3 +241,25 @@
 .dxp-catalog-page .dxp-catalog-hero .dxp-actions{justify-content:center}
 .dxp-catalog-page #catalogo > .dxp-shell > .dxp-section-head{justify-content:center;align-items:center;text-align:center}
 .dxp-catalog-page #catalogo > .dxp-shell > .dxp-section-head p{margin-inline:auto}
+
+/* Homepage carousel: preserve the mockup's screenshot frame and stable image area. */
+.dxp-hero-without-carousel{grid-template-columns:minmax(0,1fr)}
+.dxp-hero-without-carousel>div:first-child{max-width:680px}
+.dxp-carousel-image{position:relative;width:100%;aspect-ratio:1150/790;background:#e9eef5;overflow:hidden;display:grid;place-items:center}
+.dxp-carousel-image img{display:block;width:100%;height:100%;object-fit:contain}
+.dxp-carousel-image-error{font-size:14px;padding:20px;color:#43566d;text-align:center}
+.dxp-carousel-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:38px}
+.dxp-carousel-description{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.45}
+.dxp-carousel-controls{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:9px;min-height:42px}
+.dxp-carousel-control,.dxp-carousel-dot{border:0;background:none;color:#c2d3e6;display:grid;place-items:center;cursor:pointer}
+.dxp-carousel-control{flex:none;width:44px;height:44px;border:1px solid #44637b;border-radius:7px}
+.dxp-carousel-control:hover{background:#ffffff15;color:white}
+.dxp-carousel-play{margin-left:5px}
+.dxp-carousel-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:0;max-width:calc(100% - 158px)}
+.dxp-carousel-dot{width:26px;height:44px;padding:0}
+.dxp-carousel-dot span{width:8px;height:8px;border-radius:50%;background:#7690a9}
+.dxp-carousel-dot[aria-current=true] span{width:15px;border-radius:8px;background:#55d4e7}
+.dxp-carousel-dot:hover span{background:#fff}
+@media(max-width:520px){.dxp-carousel-meta{gap:8px;min-height:42px}.dxp-carousel-meta a{max-width:125px;text-align:right;white-space:normal}.dxp-carousel-control{width:44px;height:44px}.dxp-carousel-dot{width:26px}.dxp-carousel-controls{gap:6px}}
+.dxp-home-carousel .dxp-screen-bar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dxp-home-carousel .dxp-screen-bar i{flex:none}

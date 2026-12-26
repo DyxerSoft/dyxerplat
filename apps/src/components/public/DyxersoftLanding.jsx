@@ -29,18 +29,19 @@ const seo=[
   {'@context':'https://schema.org','@type':'ProfessionalService',name:'Dyxersoft',url:siteUrl,areaServed:'Bolivia',image:siteUrl+'og-dyxersoft.jpg',serviceType:'Software empresarial, datos, automatización e inteligencia artificial'},
 ];
 
-export default function HomePage() {
+/** @param {{carouselSlides?: import("@/lib/carousel/content").PublicCarouselSlide[]}} props */
+export default function HomePage({carouselSlides=[]}) {
   const {institutional,products}=usePublicWebsite();
   const {solutions,services,process,experiences}=institutional;
   const productHref=slug=>products.some(p=>p.slug===slug)?'/products/'+slug:'/products';
   return <main id="main-content" className="dx-products dxp-home">
     {seo.map((value)=><script key={value['@type']} type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(value)}}/>)}
     <section className="dxp-home-hero" id="inicio">
-      <div className="dxp-shell dxp-hero-grid">
+      <div className={`dxp-shell dxp-hero-grid${carouselSlides.length===0?" dxp-hero-without-carousel":""}`}>
         <div><span className="dxp-eyebrow">Software empresarial · Datos · IA</span><h1>Tecnología que conecta tu negocio.</h1><p>Transformamos procesos en soluciones digitales. Automatiza operaciones, conecta tus datos y toma decisiones con información confiable.</p>
           <div className="dxp-actions"><ContactButton>Hablemos de tu proyecto</ContactButton><a className="dxp-btn secondary" href="#productos">Explorar productos</a></div>
           <div className="dxp-home-note"><span>Soluciones a medida</span><span>Productos especializados</span><span>Soporte continuo</span></div>
-        </div><FeaturedProducts/>
+        </div><FeaturedProducts slides={carouselSlides}/>
       </div>
     </section>
     <div className="dxp-value-strip" id="beneficios"><div className="dxp-shell dxp-value-grid">{advantages.map(([title,description])=><div key={title}><b>{title}</b><span>{description}</span></div>)}</div></div>

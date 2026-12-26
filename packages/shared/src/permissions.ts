@@ -23,7 +23,9 @@ export const PERMISSIONS = {
   PRODUCTS_READ: "products:read",
   PRODUCTS_MANAGE: "products:manage",
   INSTITUTIONAL_READ: "institutional:read",
-  INSTITUTIONAL_MANAGE: "institutional:manage"
+  INSTITUTIONAL_MANAGE: "institutional:manage",
+  CAROUSEL_READ: "carousel:read",
+  CAROUSEL_MANAGE: "carousel:manage"
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
