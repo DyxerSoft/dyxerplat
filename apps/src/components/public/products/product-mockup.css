@@ -234,3 +234,10 @@
 .dxp-footer-contact:hover{text-decoration:underline}
 .dxp-service-link{text-align:left;cursor:pointer}
 @media(max-width:520px){.dxp-contact-dialog{padding:18px;max-height:calc(100dvh - 20px);width:calc(100% - 20px)}.dxp-form-grid{grid-template-columns:1fr}.dxp-dialog-top{margin-bottom:14px}}
+
+/* Center only the standalone catalogue's introductory content. */
+.dxp-catalog-page .dxp-catalog-hero{text-align:center}
+.dxp-catalog-page .dxp-catalog-hero .dxp-lede{margin-inline:auto}
+.dxp-catalog-page .dxp-catalog-hero .dxp-actions{justify-content:center}
+.dxp-catalog-page #catalogo > .dxp-shell > .dxp-section-head{justify-content:center;align-items:center;text-align:center}
+.dxp-catalog-page #catalogo > .dxp-shell > .dxp-section-head p{margin-inline:auto}

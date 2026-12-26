@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default async function ProductsPage() {
   const managedProducts = await prisma.catalogProduct.findMany({ where: { isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }).catch(() => null);
   const products = publicCatalog(managedProducts);
-  return <main id="main-content" className="dx-products">
+  return <main id="main-content" className="dx-products dxp-catalog-page">
     <section className="dxp-catalog-hero"><div className="dxp-shell">
       <span className="dxp-eyebrow">Catálogo de productos</span><h1>Software empresarial conectado.</h1><p className="dxp-lede">Selecciona la solución que se adapta a tu organización. Cada producto conserva su propia identidad visual, disponibilidad y capacidades.</p>
       <div className="dxp-actions"><ContactButton>Ayúdame a elegir</ContactButton><Link href="/" className="dxp-btn outline">Volver al inicio</Link></div>
