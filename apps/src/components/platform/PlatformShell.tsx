@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { Building2, PanelsTopLeft, Images, Inbox, LayoutDashboard, LogOut, Moon, Newspaper, Package, Shield, Sun, Users } from "lucide-react";
+import { Building2, PanelsTopLeft, Images, Inbox, LayoutDashboard, LogOut, Menu, Moon, Newspaper, Package, Shield, Sun, Users, X } from "lucide-react";
 import { clearSession, getCurrentUser, getStoredSession, saveSession } from "@/features/auth/auth-service";
 import type { AuthSession } from "@/features/auth/types";
 import { warmCrmCache } from "@/lib/warm-crm-cache";
@@ -32,6 +32,11 @@ export function PlatformShell({
   const [session, setSession] = useState<AuthSession | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [isThemeReady, setIsThemeReady] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     setIsThemeReady(true);
@@ -107,12 +112,30 @@ export function PlatformShell({
   return (
     <main className="min-h-screen bg-muted/40">
       <div className="grid min-h-screen grid-cols-1 lg:grid-cols-[280px_1fr]">
-        <aside className="border-r border-border bg-card">
-          <div className="border-b border-border px-6 py-7">
-            <p className="text-xl font-black text-foreground">Dyxerplat</p>
-            <p className="mt-2 text-xs font-bold uppercase tracking-[0.2em] text-secondary">CRM</p>
+        {mobileNavOpen ? (
+          <button
+            type="button"
+            aria-label="Cerrar menú de navegación"
+            className="fixed inset-0 z-40 bg-slate-950/50 lg:hidden"
+            onClick={() => setMobileNavOpen(false)}
+          />
+        ) : null}
+        <aside className={`fixed inset-y-0 left-0 z-50 flex w-[min(86vw,320px)] flex-col border-r border-border bg-card shadow-2xl transition-transform duration-200 lg:static lg:z-auto lg:h-screen lg:w-auto lg:translate-x-0 lg:shadow-none ${mobileNavOpen ? "translate-x-0" : "-translate-x-full"}`}>
+          <div className="flex items-center justify-between border-b border-border px-6 py-7">
+            <div>
+              <p className="text-xl font-black text-foreground">Dyxerplat</p>
+              <p className="mt-2 text-xs font-bold uppercase tracking-[0.2em] text-secondary">CRM</p>
+            </div>
+            <button
+              type="button"
+              className="rounded-md border border-border p-2 text-foreground lg:hidden"
+              aria-label="Cerrar menú de navegación"
+              onClick={() => setMobileNavOpen(false)}
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
-          <nav className="space-y-2 p-4">
+          <nav className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4">
             {navigation.filter(item=>item.href!=="/institutional-content"||session.user.permissions.includes("institutional:read")).map(({ href, label, icon: Icon }) => {
               const isActive = pathname === href || pathname.startsWith(`${href}/`);
 
@@ -134,14 +157,25 @@ export function PlatformShell({
         </aside>
 
         <section className="min-w-0">
-          <header className="flex min-h-[76px] items-center justify-between border-b border-border bg-background px-5 py-4 lg:px-8">
-            <div>
-              <p className="text-base font-bold text-foreground">
-                {session.user.firstName} {session.user.lastName}
-              </p>
-              <p className="text-xs text-muted-foreground">{session.user.email}</p>
+          <header className="flex min-h-[76px] items-center justify-between gap-3 border-b border-border bg-background px-5 py-4 lg:px-8">
+            <div className="flex min-w-0 items-center gap-3">
+              <button
+                type="button"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-card text-foreground lg:hidden"
+                aria-label="Abrir menú de navegación"
+                aria-expanded={mobileNavOpen}
+                onClick={() => setMobileNavOpen(true)}
+              >
+                <Menu className="h-5 w-5" />
+              </button>
+              <div className="min-w-0">
+                <p className="truncate text-base font-bold text-foreground">
+                  {session.user.firstName} {session.user.lastName}
+                </p>
+                <p className="hidden truncate text-xs text-muted-foreground sm:block">{session.user.email}</p>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 onClick={() => setTheme(isDark ? "light" : "dark")}
@@ -160,13 +194,13 @@ export function PlatformShell({
                 onClick={handleLogout}
                 className="inline-flex items-center rounded-md border border-border bg-card px-3 py-2 text-sm font-bold text-foreground transition hover:bg-muted"
               >
-                <LogOut className="mr-2 h-4 w-4" />
-                Salir
+                <LogOut className="h-4 w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Salir</span>
               </button>
             </div>
           </header>
 
-          <div className="space-y-6 p-5 sm:p-7 lg:p-9">{children}</div>
+          <div className="min-w-0 space-y-6 p-5 sm:p-7 lg:p-9">{children}</div>
         </section>
       </div>
     </main>

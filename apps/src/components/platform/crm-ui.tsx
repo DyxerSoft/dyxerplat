@@ -80,7 +80,7 @@ export function SelectField({
     <select
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className="rounded-md border border-input bg-background px-3 py-2 text-sm outline-none transition focus:ring-2 focus:ring-ring/20"
+      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none transition focus:ring-2 focus:ring-ring/20"
     >
       {children}
     </select>
@@ -148,7 +148,7 @@ export function DataTable({
 }>) {
   return (
     <section className="crm-data-table overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto overscroll-x-contain">
         <table className="w-full border-collapse text-sm" style={{ minWidth }}>
           {children}
         </table>
@@ -290,19 +290,19 @@ export function Modal({
   wide?: boolean;
 }>) {
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 backdrop-blur-[1px]">
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-2 backdrop-blur-[1px] sm:p-4">
       <section
-        className={`max-h-[90vh] w-full overflow-y-auto rounded-xl border border-border bg-card shadow-2xl ${
+        className={`max-h-[calc(100dvh-1rem)] w-full overflow-y-auto rounded-lg border border-border bg-card shadow-2xl sm:max-h-[90vh] sm:rounded-xl ${
           wide ? "max-w-5xl" : "max-w-2xl"
         }`}
       >
-        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-card/95 px-5 py-4 backdrop-blur">
-          <h2 className="text-xl font-black tracking-tight">{title}</h2>
-          <SecondaryButton onClick={onClose} className="px-3 py-1">
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-card/95 px-3 py-3 backdrop-blur sm:px-5 sm:py-4">
+          <h2 className="min-w-0 text-lg font-black tracking-tight sm:text-xl">{title}</h2>
+          <SecondaryButton onClick={onClose} className="shrink-0 px-3 py-1">
             Cerrar
           </SecondaryButton>
         </header>
-        <div className="p-5">{children}</div>
+        <div className="p-3 sm:p-5">{children}</div>
       </section>
     </div>
   );
