@@ -14,9 +14,11 @@ export default function Header(){
   const {products,institutional}=usePublicWebsite();
   const [open,setOpen]=useState(false);
   const [productsOpen,setProductsOpen]=useState(false);
+  const [themeReady,setThemeReady]=useState(false);
   const {resolvedTheme,setTheme}=useTheme();
   const pathname=usePathname();
-  const isDark=resolvedTheme==='dark';
+  const isDark=themeReady&&resolvedTheme==='dark';
+  useEffect(()=>{setThemeReady(true)},[]);
   useEffect(()=>{setOpen(false);setProductsOpen(false)},[pathname]);
   useEffect(()=>{
     const close=e=>{if(!e.target.closest('.dxp-nav-dropdown'))setProductsOpen(false);if(!e.target.closest('.dxp-public-header'))setOpen(false)};
