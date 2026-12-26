@@ -360,7 +360,7 @@ export function RoleManager() {
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {Object.entries(groupedPermissions).map(([moduleName, modulePermissions]) => (
                     <div key={moduleName} className="rounded-lg border border-border p-4">
-                      <p className="mb-3 text-sm font-black capitalize">{moduleName}</p>
+                      <p className="mb-3 text-sm font-black capitalize">{moduleName === "carousel" ? "Carrusel" : moduleName === "institutional" ? "Contenido institucional" : moduleName}</p>
                       <div className="space-y-2">
                         {modulePermissions.map((permission) => (
                           <label key={permission.id} className="flex items-center gap-2 text-sm">

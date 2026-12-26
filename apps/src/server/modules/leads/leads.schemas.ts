@@ -4,14 +4,14 @@ export const leadStatusSchema = z.enum(["NEW", "IN_CONTACT", "CLOSED_WON", "CLOS
 
 export const createPublicLeadSchema = z.object({
   body: z.object({
-    fullName: z.string().min(2, "El nombre debe tener al menos 2 caracteres."),
-    subject: z.string().min(2, "El asunto debe tener al menos 2 caracteres."),
-    companyName: z.string().min(1, "La empresa es requerida."),
+    fullName: z.string().trim().min(2, "El nombre debe tener al menos 2 caracteres."),
+    subject: z.string().trim().max(200).optional().default(""),
+    companyName: z.string().trim().min(1, "La empresa es requerida."),
     position: z.string().optional().nullable(),
-    email: z.string().email("El correo no es valido."),
-    phone: z.string().min(1, "El telefono es requerido."),
+    email: z.string().trim().email("El correo no es valido."),
+    phone: z.string().trim().min(1, "El telefono es requerido."),
     serviceInterest: z.string().min(1, "El servicio es requerido."),
-    message: z.string().min(10, "El mensaje debe tener al menos 10 caracteres."),
+    message: z.string().trim().max(5000).optional().default(""),
     attribution: z.object({
       utm_source: z.string().min(1).max(160).optional(),
       utm_medium: z.string().min(1).max(160).optional(),
@@ -47,13 +47,13 @@ export const updateLeadSchema = leadParamsSchema.extend({
     status: leadStatusSchema.optional(),
     notes: z.string().optional().nullable(),
     fullName: z.string().min(2).optional(),
-    subject: z.string().min(2).optional(),
+    subject: z.string().trim().max(200).optional(),
     companyName: z.string().min(1).optional(),
     position: z.string().optional().nullable(),
     email: z.string().email().optional(),
     phone: z.string().min(1).optional(),
     serviceInterest: z.string().min(1).optional(),
-    message: z.string().min(10).optional()
+    message: z.string().trim().max(5000).optional()
   })
 });
 

@@ -292,6 +292,14 @@ model CatalogProduct {
   sortOrder       Int           @default(0) @map("sort_order")
   createdAt       DateTime      @default(now()) @map("created_at")
   updatedAt       DateTime      @updatedAt @map("updated_at")
+  youtubeEnabled Boolean @default(false) @map("youtube_enabled")
+  youtubeUrl String? @map("youtube_url")
+  demoTitle String @default("Recorrido del producto") @map("demo_title")
+  demoGifMediaId String? @map("demo_gif_media_id") @db.Uuid
+  demoPreset String? @map("demo_preset")
+  demoSecondaryTitle String? @map("demo_secondary_title")
+  demoSecondaryGifMediaId String? @map("demo_secondary_gif_media_id") @db.Uuid
+  demoSecondaryPreset String? @map("demo_secondary_preset")
   plans           ProductPlan[]
 
   @@map("catalog_products")
@@ -315,4 +323,13 @@ model ProductPlan {
 
   @@index([productId, sortOrder])
   @@map("product_plans")
+}
+
+model InstitutionalContent {
+  key         String   @id
+  content     Json
+  revision    Int      @default(1)
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  updatedById String?  @map("updated_by_id") @db.Uuid
+  @@map("institutional_content")
 }

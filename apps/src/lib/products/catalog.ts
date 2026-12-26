@@ -1,3 +1,5 @@
+import { publicDemonstrations, type DemoFields } from "./demonstrations";
+
 export type ProductStatus = 'Disponible' | 'Beta' | 'En desarrollo' | 'Próximamente';
 
 export type Product = {
@@ -48,12 +50,12 @@ export const products: Product[] = [
     platformDescription: platforms['Business Platform'],
     status: 'Disponible',
     tagline: 'Digital Sales & Commerce',
-    shortDescription: 'Plataforma para gestionar ventas digitales y procesos comerciales desde una experiencia moderna y escalable.',
+    shortDescription: 'Gestiona ventas digitales, comercio electrónico e inmobiliaria desde una plataforma moderna.',
     description: 'DyxerSales ayuda a organizar la experiencia de ventas digitales y los procesos comerciales en una plataforma moderna.',
     problem: 'Los canales digitales requieren una operación comercial clara para atender, convertir y dar continuidad a cada oportunidad.',
-    capabilities: ['Ventas digitales', 'Procesos comerciales', 'Experiencia moderna', 'Operación escalable'],
+    capabilities: ['Ventas digitales', 'Procesos comerciales', 'Experiencia moderna', 'Operación escalable', 'Catálogo inmobiliario', 'Búsqueda y filtros de inmuebles'],
     workflow: ['Canales digitales', 'Proceso comercial', 'Seguimiento', 'Gestión de ventas'],
-    useCases: ['Ventas digitales', 'Comercio electrónico', 'Operación comercial', 'Crecimiento de canales'],
+    useCases: ['Ventas digitales', 'Comercio electrónico', 'Gestión inmobiliaria', 'Crecimiento de canales'],
     appUrl: 'https://dyxersales.dyxersoft.com',
     relatedProducts: ['dyxercrm', 'dyxerfinance'],
     seo: { title: 'DyxerSales | Digital Sales & Commerce', description: 'DyxerSales es una plataforma para gestionar ventas digitales y procesos comerciales de forma moderna y escalable.' }
@@ -140,6 +142,31 @@ export const products: Product[] = [
     appUrl: 'https://bespa.onrender.com',
     relatedProducts: ['pigim'],
     seo: { title: 'Bespa | Inventory & Business Operations', description: 'Bespa centraliza inventario, productos, movimientos y operaciones comerciales.' }
+  }  ,{
+    slug: 'dyxersignature', name: 'DyxerSignature', platform: 'Business Platform',
+    platformDescription: platforms['Business Platform'], status: 'Próximamente',
+    tagline: 'Documentos, contratos y firmas',
+    shortDescription: 'Gestiona documentos, contratos, versiones y evidencias de integridad.',
+    description: 'Administra el ciclo de vida de documentos y contratos con trazabilidad de versiones y evidencias.',
+    problem: 'Mantener contratos y versiones en canales dispersos dificulta la trazabilidad.',
+    capabilities: ['Documentos y contratos', 'Control de versiones', 'Firmas y evidencias', 'Verificación de integridad', 'Auditoría'],
+    workflow: ['Crear contrato', 'Cargar documento', 'Revisar versión', 'Registrar firma', 'Verificar'],
+    useCases: ['Gestión documental', 'Control contractual', 'Auditoría'],
+    relatedProducts: ['dyxercrm', 'bespaerp'],
+    seo: { title: 'DyxerSignature | Documentos y contratos', description: 'Gestiona documentos, contratos y firmas con trazabilidad.' }
+  },
+  {
+    slug: 'bespaerp', name: 'Bespa ERP', platform: 'Operations',
+    platformDescription: platforms.Operations, status: 'Próximamente',
+    tagline: 'Gestión empresarial integrada',
+    shortDescription: 'Centraliza la gestión comercial, inventario, compras, finanzas y áreas del negocio.',
+    description: 'Plataforma ERP en evolución para integrar procesos empresariales y visibilidad operativa.',
+    problem: 'Los equipos necesitan información consistente para coordinar la operación.',
+    capabilities: ['Gestión comercial', 'Inventario y compras', 'Finanzas y facturación', 'Operaciones y servicios', 'Recursos humanos', 'Reportes'],
+    workflow: ['Comercial', 'Inventario', 'Compras', 'Finanzas', 'Reportes'],
+    useCases: ['Gestión empresarial', 'Visibilidad operativa', 'Indicadores'],
+    relatedProducts: ['bespa', 'dyxerfinance'],
+    seo: { title: 'Bespa ERP | Gestión empresarial', description: 'Integra procesos comerciales, inventario, compras y finanzas.' }
   }
 ];
 
@@ -157,4 +184,17 @@ export function getProduct(slug: string) {
 
 export function getRelatedProducts(product: Product) {
   return product.relatedProducts.map(getProduct).filter((item): item is Product => Boolean(item));
+}
+
+export type ManagedPublicProduct = Partial<DemoFields> & { slug: string; name: string; shortDescription: string; description: string; status: string; logoUrl?: string | null; logoMediaId?: string | null };
+export function publicCatalog(managed: ManagedPublicProduct[] | null) {
+  if (managed === null) return products.map(product => ({ ...product, logoUrl: null, demonstration: publicDemonstrations(null, product.slug) }));
+  return managed.map(item => {
+    const base = getProduct(item.slug);
+    return {
+      ...base, slug: item.slug, name: item.name, platform: base?.platform ?? 'Business Platform',
+      tagline: base?.tagline ?? item.shortDescription, shortDescription: item.shortDescription,
+      description: item.description, status: item.status, demonstration: publicDemonstrations(item, item.slug), logoUrl: item.logoUrl ?? (item.logoMediaId ? `/api/v1/media/${item.logoMediaId}` : null)
+    };
+  });
 }

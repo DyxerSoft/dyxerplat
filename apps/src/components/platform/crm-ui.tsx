@@ -17,12 +17,12 @@ export function PageHeader({
   children?: ReactNode;
 }>) {
   return (
-    <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <section className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-7">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-secondary">{eyebrow}</p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground">{title}</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>
+          <h1 className="mt-3 text-3xl font-black tracking-tight text-foreground sm:text-4xl">{title}</h1>
+          <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">{description}</p>
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
@@ -39,7 +39,7 @@ export function FilterBar({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }>) {
   return (
-    <form onSubmit={onSubmit} className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_180px_auto]">
+    <form onSubmit={onSubmit} className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_200px_auto]">
       {children}
     </form>
   );
@@ -80,7 +80,7 @@ export function SelectField({
     <select
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className="rounded-md border border-input bg-background px-3 py-2 text-sm outline-none transition focus:ring-2 focus:ring-ring/20"
+      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none transition focus:ring-2 focus:ring-ring/20"
     >
       {children}
     </select>
@@ -147,8 +147,8 @@ export function DataTable({
   footer?: ReactNode;
 }>) {
   return (
-    <section className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-      <div className="overflow-x-auto">
+    <section className="crm-data-table overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+      <div className="overflow-x-auto overscroll-x-contain">
         <table className="w-full border-collapse text-sm" style={{ minWidth }}>
           {children}
         </table>
@@ -162,12 +162,12 @@ export function TableHead({
   columns
 }: Readonly<{ columns: Array<{ label: string; align?: "left" | "right" | "center" }> }>) {
   return (
-    <thead className="bg-muted/60 text-left text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+    <thead className="bg-muted/60 text-left text-xs uppercase tracking-[0.14em] text-muted-foreground">
       <tr>
         {columns.map((column) => (
           <th
             key={column.label}
-            className={`px-4 py-3 ${
+            className={`px-5 py-4 ${
               column.align === "right" ? "text-right" : column.align === "center" ? "text-center" : ""
             }`}
           >
@@ -290,19 +290,19 @@ export function Modal({
   wide?: boolean;
 }>) {
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 backdrop-blur-[1px]">
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-2 backdrop-blur-[1px] sm:p-4">
       <section
-        className={`max-h-[90vh] w-full overflow-y-auto rounded-xl border border-border bg-card shadow-2xl ${
+        className={`max-h-[calc(100dvh-1rem)] w-full overflow-y-auto rounded-lg border border-border bg-card shadow-2xl sm:max-h-[90vh] sm:rounded-xl ${
           wide ? "max-w-5xl" : "max-w-2xl"
         }`}
       >
-        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-card/95 px-5 py-4 backdrop-blur">
-          <h2 className="text-xl font-black tracking-tight">{title}</h2>
-          <SecondaryButton onClick={onClose} className="px-3 py-1">
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-card/95 px-3 py-3 backdrop-blur sm:px-5 sm:py-4">
+          <h2 className="min-w-0 text-lg font-black tracking-tight sm:text-xl">{title}</h2>
+          <SecondaryButton onClick={onClose} className="shrink-0 px-3 py-1">
             Cerrar
           </SecondaryButton>
         </header>
-        <div className="p-5">{children}</div>
+        <div className="p-3 sm:p-5">{children}</div>
       </section>
     </div>
   );

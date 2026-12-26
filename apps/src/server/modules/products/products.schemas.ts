@@ -1,4 +1,13 @@
 import { z } from "zod";
+import { DEMO_PRESETS, isYouTubeUrl, MAX_GIF_SIZE } from "@/lib/products/demonstrations";
+
+const gifUpload = z.object({
+  fileName: z.string().min(1).max(255),
+  mimeType: z.literal("image/gif"),
+  dataBase64: z.string().min(8).max(Math.ceil(MAX_GIF_SIZE / 3) * 4 + 32)
+});
+const demoPreset = z.enum(DEMO_PRESETS).nullable().optional();
+
 
 const planSchema = z.object({
   id: z.string().uuid().optional(),
@@ -26,6 +35,16 @@ export const createProductSchema = z.object({
       mimeType: z.enum(["image/png", "image/jpeg", "image/webp", "image/svg+xml"]),
       dataBase64: z.string().min(1)
     }).nullable().optional(),
+    youtubeEnabled: z.boolean().optional(),
+    youtubeUrl: z.string().trim().max(1000).refine(isYouTubeUrl, "Introduce un enlace HTTPS válido de YouTube.").nullable().optional(),
+    demoTitle: z.string().trim().min(1).max(100).optional(),
+    demoGifMediaId: z.string().uuid().nullable().optional(),
+    demoPreset,
+    demoGifUpload: gifUpload.nullable().optional(),
+    demoSecondaryTitle: z.string().trim().min(1).max(100).nullable().optional(),
+    demoSecondaryGifMediaId: z.string().uuid().nullable().optional(),
+    demoSecondaryPreset: demoPreset,
+    demoSecondaryGifUpload: gifUpload.nullable().optional(),
     status: z.enum(["En beta", "Próximamente", "Disponible"]).default("Disponible"),
     isActive: z.boolean().default(true),
     plans: z.array(planSchema).default([])

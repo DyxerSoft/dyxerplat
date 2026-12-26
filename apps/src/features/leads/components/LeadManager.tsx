@@ -240,9 +240,9 @@ export function LeadManager() {
                       {lead.email} · {lead.phone}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm text-foreground">{lead.subject}</td>
+                  <td className="px-4 py-3 text-sm text-foreground">{lead.subject || "Sin asunto"}</td>
                   <td className="px-4 py-3 text-sm text-foreground">{lead.serviceInterest}</td>
-                  <td className="max-w-xs px-4 py-3 text-sm text-muted-foreground"><span className="line-clamp-2">{lead.message}</span></td>
+                  <td className="max-w-xs px-4 py-3 text-sm text-muted-foreground"><span className="line-clamp-2">{lead.message || "Sin mensaje"}</span></td>
                   <td className="px-4 py-3">
                     <StatusPill tone={statusTone(lead.status)}>{statusLabel(lead.status)}</StatusPill>
                   </td>
@@ -284,13 +284,13 @@ export function LeadManager() {
             <div className="rounded-lg border border-border bg-muted/40 p-4 text-sm">
               <p className="font-semibold text-foreground">{editingLead.fullName}</p>
               <p className="text-muted-foreground">{editingLead.companyName}</p>
-              <p className="mt-2 font-semibold text-foreground">Asunto: {editingLead.subject}</p>
+              <p className="mt-2 font-semibold text-foreground">Asunto: {editingLead.subject || "Sin asunto"}</p>
               {editingLead.position ? <p className="text-muted-foreground">{editingLead.position}</p> : null}
               <p className="mt-2 text-muted-foreground">
                 {editingLead.email} · {editingLead.phone}
               </p>
               <p className="mt-2 font-medium text-foreground">{editingLead.serviceInterest}</p>
-              <p className="mt-3 whitespace-pre-wrap text-foreground">{editingLead.message}</p>
+              <p className="mt-3 whitespace-pre-wrap text-foreground">{editingLead.message || "Sin mensaje"}</p>
               <div className="mt-3 grid gap-1 text-xs text-muted-foreground">
                 <span>Recibido: {formatDate(editingLead.createdAt)}</span>
                 <span>Contactado: {formatDate(editingLead.contactedAt)}</span>
