@@ -53,10 +53,7 @@ export function PlatformShell({
       return;
     }
 
-    setSession(storedSession);
-    setIsReady(true);
-    warmCrmCache(storedSession.token);
-
+    // Resolve current grants before mounting permission-dependent CRM screens.
     let cancelled = false;
 
     getCurrentUser(storedSession.token)
@@ -71,6 +68,8 @@ export function PlatformShell({
         };
         saveSession(refreshedSession);
         setSession(refreshedSession);
+        setIsReady(true);
+        warmCrmCache(refreshedSession.token);
       })
       .catch(() => {
         if (cancelled) {

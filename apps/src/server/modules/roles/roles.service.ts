@@ -1,6 +1,7 @@
 import { isProtectedRoleCode, PROTECTED_ROLE_CODES, ROLE_CODES } from "@dyxerplat/shared";
 import { prisma } from "@/server/prisma";
 import { AppError } from "@/server/common/AppError";
+import { ensurePermissionCatalog } from "./permission-catalog";
 import type { CreateRoleInput, UpdateRoleInput } from "./roles.schemas";
 
 function normalizeCode(code: string) {
@@ -8,6 +9,7 @@ function normalizeCode(code: string) {
 }
 
 async function resolvePermissions(permissionCodes: string[] | undefined, grantAllPermissions?: boolean) {
+  await ensurePermissionCatalog();
   if (grantAllPermissions) {
     return prisma.permission.findMany();
   }
@@ -67,6 +69,7 @@ export async function listRoles() {
 }
 
 export async function listPermissions() {
+  await ensurePermissionCatalog();
   return prisma.permission.findMany({
     orderBy: [{ module: "asc" }, { code: "asc" }]
   });
@@ -160,7 +163,7 @@ export async function updateRole(roleId: string, input: UpdateRoleInput, actorId
 
   const permissions = await resolvePermissions(
     input.permissionCodes,
-    input.grantAllPermissions || existing.code === ROLE_CODES.ADMIN
+    input.grantAllPermissions || nextCode === ROLE_CODES.ADMIN
   );
 
   const role = await prisma.$transaction(async (tx) => {

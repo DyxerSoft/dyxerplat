@@ -4,6 +4,7 @@ import type { SignOptions } from "jsonwebtoken";
 import { env } from "@/server/env";
 import { prisma } from "@/server/prisma";
 import { AppError } from "@/server/common/AppError";
+import { ensurePermissionCatalog, needsAdministratorPermissionSync } from "@/server/modules/roles/permission-catalog";
 import type { LoginInput } from "./auth.schemas";
 
 const authUserSelect = {
@@ -15,6 +16,7 @@ const authUserSelect = {
   status: true,
   passwordHash: true,
   userRoles: {
+    where: { role: { isDeleted: false } },
     select: {
       role: {
         select: {
@@ -90,7 +92,7 @@ export async function login(input: LoginInput) {
     throw new AppError("Correo o contrasena incorrectos.", 401, "INVALID_CREDENTIALS");
   }
 
-  const authUser = toAuthUser(user);
+  const authUser = await getCurrentUser(user.id);
 
   const signOptions: SignOptions = {
     expiresIn: env.JWT_EXPIRES_IN as SignOptions["expiresIn"]
@@ -120,7 +122,7 @@ export async function login(input: LoginInput) {
   };
 }
 
-export async function getCurrentUser(userId: string) {
+async function loadActiveUser(userId: string) {
   const user = await prisma.user.findFirst({
     where: {
       id: userId,
@@ -141,5 +143,14 @@ export async function getCurrentUser(userId: string) {
     throw new AppError("La sesion no es valida o el usuario esta inactivo.", 401, "INVALID_SESSION");
   }
 
+  return user;
+}
+
+export async function getCurrentUser(userId: string) {
+  let user = await loadActiveUser(userId);
+  if (needsAdministratorPermissionSync(user.userRoles)) {
+    await ensurePermissionCatalog();
+    user = await loadActiveUser(userId);
+  }
   return toAuthUser(user);
 }

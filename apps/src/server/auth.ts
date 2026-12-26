@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import { prisma } from "@/server/prisma";
+import { getCurrentUser } from "@/server/modules/auth/auth.service";
 import { env } from "@/server/env";
 import { AppError } from "@/server/common/AppError";
 
@@ -8,13 +8,7 @@ export type AuthContext = {
   email: string;
   roles: string[];
   permissions: string[];
-};
-
-type JwtSessionPayload = {
-  sub: string;
-  email: string;
-  roles: string[];
-  permissions: string[];
+  user: Awaited<ReturnType<typeof getCurrentUser>>;
 };
 
 export async function authenticate(request: Request): Promise<AuthContext> {
@@ -26,39 +20,27 @@ export async function authenticate(request: Request): Promise<AuthContext> {
 
   const token = authorization.replace("Bearer ", "").trim();
 
+  let userId: string;
   try {
-    const payload = jwt.verify(token, env.JWT_SECRET) as JwtSessionPayload;
-
-    // Check activo/existente sin cargar roles/permisos otra vez (ya vienen en el JWT).
-    const user = await prisma.user.findFirst({
-      where: {
-        id: payload.sub,
-        isDeleted: false,
-        status: "ACTIVE"
-      },
-      select: {
-        id: true,
-        email: true
-      }
-    });
-
-    if (!user) {
-      throw new AppError("La sesion no es valida o el usuario esta inactivo.", 401, "INVALID_SESSION");
+    const payload = jwt.verify(token, env.JWT_SECRET);
+    if (typeof payload !== "object" || typeof payload.sub !== "string" || !payload.sub) {
+      throw new Error("Invalid token subject");
     }
-
-    return {
-      userId: user.id,
-      email: user.email,
-      roles: Array.isArray(payload.roles) ? payload.roles : [],
-      permissions: Array.isArray(payload.permissions) ? payload.permissions : []
-    };
-  } catch (error) {
-    if (error instanceof AppError) {
-      throw error;
-    }
-
+    userId = payload.sub;
+  } catch {
     throw new AppError("Tu sesion expiro o no es valida.", 401, "INVALID_TOKEN");
   }
+
+  // The token authenticates identity; current database grants authorize requests.
+  // This makes new permissions and revocations effective even with an older JWT.
+  const user = await getCurrentUser(userId);
+  return {
+    userId: user.id,
+    email: user.email,
+    roles: user.roles,
+    permissions: user.permissions,
+    user
+  };
 }
 
 export async function requirePermission(request: Request, permission: string): Promise<AuthContext> {
