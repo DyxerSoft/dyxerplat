@@ -106,13 +106,13 @@ export function PlatformShell({
 
   return (
     <main className="min-h-screen bg-muted/40">
-      <div className="grid min-h-screen grid-cols-1 lg:grid-cols-[260px_1fr]">
+      <div className="grid min-h-screen grid-cols-1 lg:grid-cols-[280px_1fr]">
         <aside className="border-r border-border bg-card">
-          <div className="border-b border-border p-5">
-            <p className="text-lg font-black text-foreground">Dyxerplat</p>
-            <p className="mt-1 text-xs font-bold uppercase tracking-[0.2em] text-secondary">CRM</p>
+          <div className="border-b border-border px-6 py-7">
+            <p className="text-xl font-black text-foreground">Dyxerplat</p>
+            <p className="mt-2 text-xs font-bold uppercase tracking-[0.2em] text-secondary">CRM</p>
           </div>
-          <nav className="space-y-1 p-3">
+          <nav className="space-y-2 p-4">
             {navigation.filter(item=>item.href!=="/institutional-content"||session.user.permissions.includes("institutional:read")).map(({ href, label, icon: Icon }) => {
               const isActive = pathname === href || pathname.startsWith(`${href}/`);
 
@@ -121,7 +121,7 @@ export function PlatformShell({
                   key={href}
                   href={href}
                   prefetch
-                  className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm font-semibold transition ${
+                  className={`flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold transition ${
                     isActive ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
                 >
@@ -134,9 +134,9 @@ export function PlatformShell({
         </aside>
 
         <section className="min-w-0">
-          <header className="flex h-16 items-center justify-between border-b border-border bg-background px-4 lg:px-6">
+          <header className="flex min-h-[76px] items-center justify-between border-b border-border bg-background px-5 py-4 lg:px-8">
             <div>
-              <p className="text-sm font-bold text-foreground">
+              <p className="text-base font-bold text-foreground">
                 {session.user.firstName} {session.user.lastName}
               </p>
               <p className="text-xs text-muted-foreground">{session.user.email}</p>
@@ -166,7 +166,7 @@ export function PlatformShell({
             </div>
           </header>
 
-          <div className="p-4 lg:p-6">{children}</div>
+          <div className="space-y-6 p-5 sm:p-7 lg:p-9">{children}</div>
         </section>
       </div>
     </main>

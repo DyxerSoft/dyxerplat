@@ -17,12 +17,12 @@ export function PageHeader({
   children?: ReactNode;
 }>) {
   return (
-    <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <section className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-7">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-secondary">{eyebrow}</p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground">{title}</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>
+          <h1 className="mt-3 text-3xl font-black tracking-tight text-foreground sm:text-4xl">{title}</h1>
+          <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">{description}</p>
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
@@ -39,7 +39,7 @@ export function FilterBar({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }>) {
   return (
-    <form onSubmit={onSubmit} className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_180px_auto]">
+    <form onSubmit={onSubmit} className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_200px_auto]">
       {children}
     </form>
   );
@@ -147,7 +147,7 @@ export function DataTable({
   footer?: ReactNode;
 }>) {
   return (
-    <section className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+    <section className="crm-data-table overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-sm" style={{ minWidth }}>
           {children}
@@ -162,12 +162,12 @@ export function TableHead({
   columns
 }: Readonly<{ columns: Array<{ label: string; align?: "left" | "right" | "center" }> }>) {
   return (
-    <thead className="bg-muted/60 text-left text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+    <thead className="bg-muted/60 text-left text-xs uppercase tracking-[0.14em] text-muted-foreground">
       <tr>
         {columns.map((column) => (
           <th
             key={column.label}
-            className={`px-4 py-3 ${
+            className={`px-5 py-4 ${
               column.align === "right" ? "text-right" : column.align === "center" ? "text-center" : ""
             }`}
           >

@@ -123,6 +123,20 @@
     padding-left: 1rem;
     padding-right: 1rem;
   }
+
+  .crm-data-table tbody td {
+    padding: 1rem 1.25rem;
+    line-height: 1.6;
+    vertical-align: top;
+  }
+
+  .crm-data-table tbody tr:nth-child(even) {
+    background-color: hsl(var(--muted) / 0.16);
+  }
+
+  .crm-data-table tbody tr:hover {
+    background-color: hsl(var(--muted) / 0.42);
+  }
   
   @media (min-width: 640px) {
     .section-container {

@@ -113,7 +113,7 @@ export function DashboardOverview() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="CRM"
+        eyebrow="Plataforma Institucional"
         title="Dashboard"
         description="Resumen operativo de la plataforma. Usa los accesos rapidos para gestionar cada modulo."
       />
