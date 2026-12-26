@@ -57,6 +57,7 @@ export type CarouselDraftSlide = z.infer<typeof draftSlideSchema>;
 export type CarouselImageUpload = z.infer<typeof carouselImageUploadSchema>;
 export type CarouselContent = z.infer<typeof carouselContentSchema>;
 export type CarouselRecord = CarouselContent & { revision: number; updatedAt: string | null };
+export type CarouselAdminRecord = CarouselRecord & { canManage: boolean };
 export type PublicCarouselSlide = { id: string; imageUrl: string; productSlug: string | null };
 
 export const carouselDefaults: CarouselContent = {

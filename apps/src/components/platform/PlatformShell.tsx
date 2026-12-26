@@ -114,7 +114,7 @@ export function PlatformShell({
             <p className="mt-1 text-xs font-bold uppercase tracking-[0.2em] text-secondary">CRM</p>
           </div>
           <nav className="space-y-1 p-3">
-            {navigation.filter(item=>(item.href!=="/institutional-content"||session.user.permissions.includes("institutional:read"))&&(item.href!=="/carousel"||session.user.permissions.includes("carousel:read"))).map(({ href, label, icon: Icon }) => {
+            {navigation.filter(item=>item.href!=="/institutional-content"||session.user.permissions.includes("institutional:read")).map(({ href, label, icon: Icon }) => {
               const isActive = pathname === href || pathname.startsWith(`${href}/`);
 
               return (

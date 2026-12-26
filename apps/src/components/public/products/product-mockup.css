@@ -254,8 +254,7 @@
 .dxp-carousel-control,.dxp-carousel-dot{border:0;background:none;color:#c2d3e6;display:grid;place-items:center;cursor:pointer}
 .dxp-carousel-control{flex:none;width:44px;height:44px;border:1px solid #44637b;border-radius:7px}
 .dxp-carousel-control:hover{background:#ffffff15;color:white}
-.dxp-carousel-play{margin-left:5px}
-.dxp-carousel-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:0;max-width:calc(100% - 158px)}
+.dxp-carousel-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:0;max-width:calc(100% - 104px)}
 .dxp-carousel-dot{width:26px;height:44px;padding:0}
 .dxp-carousel-dot span{width:8px;height:8px;border-radius:50%;background:#7690a9}
 .dxp-carousel-dot[aria-current=true] span{width:15px;border-radius:8px;background:#55d4e7}

@@ -46,3 +46,13 @@ test('uploads validate binary format and size, not just extension or claimed con
   assert.throws(()=>decodeCarouselImage({...upload,dataBase64:Buffer.from('<svg onload="alert(1)"/>').toString('base64')}),/imagen JPG, PNG o WebP válida/);
   assert.throws(()=>decodeCarouselImage({...upload,dataBase64:Buffer.alloc(MAX_CAROUSEL_IMAGE_BYTES+1).toString('base64')}),/supera 1,5 MB/);
 });
+
+test('carousel access recognizes existing institutional rights without granting unrelated roles', async () => {
+  const { getCarouselAccess } = await import('../src/lib/carousel/access.ts');
+  assert.deepEqual(getCarouselAccess([]),{canRead:false,canManage:false});
+  assert.deepEqual(getCarouselAccess(['products:manage']),{canRead:false,canManage:false});
+  assert.deepEqual(getCarouselAccess(['carousel:read']),{canRead:true,canManage:false});
+  assert.deepEqual(getCarouselAccess(['carousel:manage']),{canRead:true,canManage:true});
+  assert.deepEqual(getCarouselAccess(['institutional:read']),{canRead:true,canManage:false});
+  assert.deepEqual(getCarouselAccess(['institutional:manage']),{canRead:true,canManage:true});
+});

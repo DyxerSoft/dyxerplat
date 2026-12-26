@@ -8,7 +8,7 @@ import { getStoredSession } from "@/features/auth/auth-service";
 import { listPublicProducts, type CatalogProduct } from "@/features/products/product-service";
 import {
   carouselImageUrl, carouselMimeTypes, MAX_CAROUSEL_BATCH_BYTES, MAX_CAROUSEL_IMAGE_BYTES, MAX_CAROUSEL_SLIDES,
-  saveCarouselSchema, type CarouselDraftSlide, type CarouselImageUpload, type CarouselRecord,
+  saveCarouselSchema, type CarouselDraftSlide, type CarouselImageUpload, type CarouselRecord, type CarouselAdminRecord,
 } from "@/lib/carousel/content";
 
 const field = "w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground";
@@ -50,12 +50,13 @@ export function CarouselManager() {
   async function load() {
     setLoading(true); setError(""); setProductError(false);
     const [config, catalog] = await Promise.allSettled([
-      apiRequest<CarouselRecord>("/carousel", { token: sessionToken() }),
+      apiRequest<CarouselAdminRecord>("/carousel", { token: sessionToken() }),
       listPublicProducts(),
     ]);
     if (config.status === "fulfilled") {
-      setRecord(config.value); setSlides(config.value.slides); setDirty(false);
+      setRecord(config.value); setSlides(config.value.slides); setCanManage(config.value.canManage); setDirty(false);
     } else {
+      setRecord(null); setSlides([]); setCanManage(false); setDirty(false);
       setError(config.reason instanceof Error ? config.reason.message : "No se pudo cargar el carrusel.");
     }
     if (catalog.status === "fulfilled") setProducts(catalog.value);
@@ -64,7 +65,6 @@ export function CarouselManager() {
   }
 
   useEffect(() => {
-    setCanManage(getStoredSession()?.user.permissions.includes("carousel:manage") ?? false);
     void load();
   }, []);
 
@@ -133,8 +133,8 @@ export function CarouselManager() {
     }
     setSaving(true);
     try {
-      const result = await apiRequest<CarouselRecord>("/carousel", { method: "PUT", token: sessionToken(), body: parsed.data.body });
-      setRecord(result); setSlides(result.slides); setDirty(false);
+      const result = await apiRequest<CarouselAdminRecord>("/carousel", { method: "PUT", token: sessionToken(), body: parsed.data.body });
+      setRecord(result); setSlides(result.slides); setCanManage(result.canManage); setDirty(false);
       toast.success("Carrusel publicado correctamente.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo publicar el carrusel.");

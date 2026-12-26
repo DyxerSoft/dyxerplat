@@ -1,14 +1,14 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { usePublicWebsite } from '../PublicContactProvider';
 import { CAROUSEL_INTERVAL_MS } from '@/lib/carousel/constants';
 
 export default function FeaturedProducts({slides}){
   const {products}=usePublicWebsite();
   const [index,setIndex]=useState(0);
-  const [paused,setPaused]=useState(false);
+  const [reducedMotion,setReducedMotion]=useState(false);
   const [hovered,setHovered]=useState(false);
   const [focused,setFocused]=useState(false);
   const [hidden,setHidden]=useState(false);
@@ -17,11 +17,11 @@ export default function FeaturedProducts({slides}){
   const selected=count?index%count:0;
   const slide=slides[selected];
   const product=slide?.productSlug?products.find(item=>item.slug===slide.productSlug):null;
-  const rotating=count>1&&!paused&&!hovered&&!focused&&!hidden;
+  const rotating=count>1&&!reducedMotion&&!hovered&&!focused&&!hidden;
 
   useEffect(()=>{
     const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
-    const motion=()=>setPaused(preference.matches);
+    const motion=()=>setReducedMotion(preference.matches);
     const visibility=()=>setHidden(document.hidden);
     motion();visibility();
     preference.addEventListener('change',motion);
@@ -78,7 +78,6 @@ export default function FeaturedProducts({slides}){
         {slides.map((item,i)=><button type="button" key={item.id} className="dxp-carousel-dot" aria-label={`Ir a diapositiva ${i+1}`} aria-current={i===selected?'true':undefined} onClick={()=>setIndex(i)}><span aria-hidden="true"/></button>)}
       </div>
       <button type="button" className="dxp-carousel-control" aria-label="Diapositiva siguiente" onClick={()=>move(1)}><ChevronRight size={20} aria-hidden="true"/></button>
-      <button type="button" className="dxp-carousel-control dxp-carousel-play" aria-label={paused?'Reanudar carrusel':'Pausar carrusel'} onClick={()=>setPaused(value=>!value)}>{paused?<Play size={16} aria-hidden="true"/>:<Pause size={16} aria-hidden="true"/>}</button>
     </div>}
   </section>;
 }
