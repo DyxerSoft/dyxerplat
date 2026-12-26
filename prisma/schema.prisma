@@ -324,3 +324,12 @@ model ProductPlan {
   @@index([productId, sortOrder])
   @@map("product_plans")
 }
+
+model InstitutionalContent {
+  key         String   @id
+  content     Json
+  revision    Int      @default(1)
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  updatedById String?  @map("updated_by_id") @db.Uuid
+  @@map("institutional_content")
+}

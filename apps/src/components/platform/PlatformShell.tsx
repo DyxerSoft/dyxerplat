@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { Building2, Inbox, LayoutDashboard, LogOut, Moon, Newspaper, Package, Shield, Sun, Users } from "lucide-react";
+import { Building2, PanelsTopLeft, Inbox, LayoutDashboard, LogOut, Moon, Newspaper, Package, Shield, Sun, Users } from "lucide-react";
 import { clearSession, getCurrentUser, getStoredSession, saveSession } from "@/features/auth/auth-service";
 import type { AuthSession } from "@/features/auth/types";
 import { warmCrmCache } from "@/lib/warm-crm-cache";
@@ -13,6 +13,7 @@ const navigation = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/leads", label: "Contacto", icon: Inbox },
   { href: "/catalog-products", label: "Productos y planes", icon: Package },
+  { href: "/institutional-content", label: "Contenido institucional", icon: PanelsTopLeft },
   { href: "/companies", label: "Companias", icon: Building2 },
   { href: "/posts", label: "Publicaciones", icon: Newspaper },
   { href: "/users", label: "Usuarios", icon: Users },
@@ -112,7 +113,7 @@ export function PlatformShell({
             <p className="mt-1 text-xs font-bold uppercase tracking-[0.2em] text-secondary">CRM</p>
           </div>
           <nav className="space-y-1 p-3">
-            {navigation.map(({ href, label, icon: Icon }) => {
+            {navigation.filter(item=>item.href!=="/institutional-content"||session.user.permissions.includes("institutional:read")).map(({ href, label, icon: Icon }) => {
               const isActive = pathname === href || pathname.startsWith(`${href}/`);
 
               return (

@@ -1,6 +1,5 @@
 import { productIdentity } from '@/lib/products/identity';
 import { demonstrationCaptions, presentationFor } from '@/lib/products/presentation';
-import { MonitorPlay } from 'lucide-react';
 
 export function identityVars(product) {
   const v = productIdentity(product.slug, product.logoUrl);
@@ -35,7 +34,7 @@ export function ProductVisual({ product, demonstration = product.demonstration, 
         <div className="dxp-concept-head"><b>{product.name}</b><span>Vista conceptual</span></div>
         <div className="dxp-concept-body">
           <div className="dxp-concept-nav">{(flow.length ? flow : ['Conoce el producto']).slice(0,5).map(step=><span key={step}>{step}</span>)}</div>
-          <div className="dxp-concept-main">{features.slice(0,3).map(([title])=><div key={title}><i/>{title}</div>)}<div className="dxp-concept-empty"><MonitorPlay size={20} aria-hidden="true"/> {demonstration?.demos?.some(item=>item.gifUrl) ? 'Recorrido disponible en Demostración' : 'Solicita una demostración personalizada'}</div></div>
+          <div className="dxp-concept-main">{features.slice(0,3).map(([title])=><div key={title}><i/>{title}</div>)}<div className="dxp-concept-bars" aria-hidden="true">{[45,80,58,90,69,85].map((height,i)=><b key={i} style={{height:`${height}%`}}/>)}</div></div>
         </div>
       </div>}
     {caption && <p className="dxp-visual-meta">{data?.caption || (demo ? demo.title : 'Visualización ilustrativa de funcionalidades, no captura del producto')}</p>}

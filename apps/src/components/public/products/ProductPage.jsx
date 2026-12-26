@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePublicWebsite } from '../PublicContactProvider';
 import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getMeasurementService } from '@/lib/measurement';
@@ -13,17 +13,16 @@ import { identityVars, ProductLogo, ProductStatus, ProductVisual } from './Produ
 
 /** @param {{ product: any, demonstration: any, relatedProducts?: any[], configuredPlans?: Array<{ id?: string, name: string, price: number, currency: string, benefits: string[], additionalInfo: string | null, cardColor?: string, pdfMediaId?: string | null }> }} props */
 export default function ProductPage({ product, demonstration, relatedProducts = [], configuredPlans = [] }) {
-  const router=useRouter();
+  const {openContact}=usePublicWebsite();
   const visual=productIdentity(product.slug,product.logoUrl);
   const display=presentationFor(product);
   const requestInformation=(planName)=>{
     getMeasurementService()?.trackDemoClicked(product.slug);
-    try { sessionStorage.setItem('dyxersoft_contact_servicio',product.slug); if(typeof planName==='string') sessionStorage.setItem('dyxersoft_contact_asunto',`Consulta sobre el plan ${planName} de ${product.name}`); } catch {}
-    router.push(`/?producto=${encodeURIComponent(product.slug)}#contacto`);
+    openContact({service:product.slug,subject:typeof planName==='string'?`Consulta sobre el plan ${planName} de ${product.name}`:undefined});
   };
   const extraFlow=(product.workflow || []).filter(step=>!display.flow.some(item=>item.toLowerCase()===step.toLowerCase()));
   const additional = (product.capabilities || []).filter(capability => !display.features.some(([title])=>title.toLowerCase()===capability.toLowerCase()));
-  return <main className="dx-products dxp-product" style={identityVars(product)}>
+  return <main id="main-content" className="dx-products dxp-product" style={identityVars(product)}>
     <section className="dxp-product-hero">
       <div className="dxp-shell">
         <nav className="dxp-product-nav" aria-label="Navegación del producto">
@@ -63,7 +62,7 @@ export default function ProductPage({ product, demonstration, relatedProducts = 
       </section>}
 
 
-    {relatedProducts.length>0&&<section className="dxp-section alt"><div className="dxp-shell"><div className="dxp-section-head"><div><h2>Explora productos relacionados.</h2><p>Descubre soluciones complementarias para tu negocio.</p></div><Link href="/products" className="dxp-btn outline">Ver catálogo</Link></div><ProductCards products={relatedProducts}/></div></section>}
+    {relatedProducts.length>0&&<section className="dxp-section alt"><div className="dxp-shell"><div className="dxp-section-head"><div><h2>Explora productos relacionados.</h2><p>Descubre soluciones complementarias, sin asumir integraciones aún no confirmadas.</p></div><Link href="/products" className="dxp-btn outline">Ver catálogo</Link></div><ProductCards products={relatedProducts}/></div></section>}
     <section id="contacto" className="dxp-product-cta"><div className="dxp-shell dxp-cta-grid"><div><h2>Conoce {product.name} de cerca.</h2><p>Habla con nuestro equipo para identificar cómo puede ayudarte.</p></div><button type="button" className="dxp-btn white" onClick={requestInformation}>{display.cta}</button></div></section>
   </main>;
 }

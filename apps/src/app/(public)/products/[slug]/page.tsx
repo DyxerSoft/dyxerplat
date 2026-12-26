@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProduct, getRelatedProducts, publicCatalog } from "@/lib/products/catalog";
+import { getProduct, publicCatalog, products } from "@/lib/products/catalog";
 import ProductPage from "@/components/public/products/ProductPage.jsx";
 import { publicDemonstrations } from "@/lib/products/demonstrations";
 import { prisma } from "@/server/prisma";
@@ -60,8 +60,9 @@ export default async function ProductDetailPage({ params }: PageProps) {
     seo: { title: managed!.name, description: managed!.shortDescription }
   };
 
-  const activeRelated = await prisma.catalogProduct.findMany({ where: { isActive: true, slug: { in: product.relatedProducts } }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }).catch(() => null);
-  const relatedProducts = activeRelated ? publicCatalog(activeRelated) : getRelatedProducts(product as Parameters<typeof getRelatedProducts>[0]);
+  const relatedSlugs = products.filter(item=>item.platform===product.platform&&item.slug!==product.slug).map(item=>item.slug);
+  const activeRelated = await prisma.catalogProduct.findMany({ where: { isActive: true, slug: { in: relatedSlugs } }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }).catch(() => null);
+  const relatedProducts = activeRelated ? publicCatalog(activeRelated) : publicCatalog(null).filter(item => relatedSlugs.includes(item.slug));
   const softwareApplication = "appUrl" in product && product.appUrl ? {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",

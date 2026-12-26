@@ -21,7 +21,9 @@ export const PERMISSIONS = {
   LEADS_UPDATE: "leads:update",
   LEADS_DELETE: "leads:delete",
   PRODUCTS_READ: "products:read",
-  PRODUCTS_MANAGE: "products:manage"
+  PRODUCTS_MANAGE: "products:manage",
+  INSTITUTIONAL_READ: "institutional:read",
+  INSTITUTIONAL_MANAGE: "institutional:manage"
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
